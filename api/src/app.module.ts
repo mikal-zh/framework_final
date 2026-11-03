@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 import { ThrottlerModule } from '@nestjs/throttler';
+import { AdminModule } from './admin/admin.module';
 import { AuthModule } from './auth/auth.module';
 import { CartModule } from './cart/cart.module';
 import { CategoriesModule } from './categories/categories.module';
@@ -53,6 +54,7 @@ const AUTH_THROTTLE_MAX_REQUESTS = 10;
     OrdersModule,
     DashboardModule,
     NotificationsModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

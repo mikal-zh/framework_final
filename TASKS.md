@@ -482,11 +482,11 @@
 
 ### B11 — Admin
 
-- [ ] **B11.1 Module admin**
+- [x] **B11.1 Module admin**
   - `GET /admin/users?search=&role=&page=` : utilisateurs sans `passwordHash`.
   - `PATCH /admin/users/:id/suspend` reçoit `{ isSuspended }`. La suspension révoque aussi tous les refresh tokens. Un admin ne peut pas se suspendre lui-même → 400.
 
-- [ ] **B11.2 Tests E2E admin**
+- [x] **B11.2 Tests E2E admin**
   - Liste avec filtres ; accès par un vendeur (403).
   - Suspendre un utilisateur → il ne peut plus se connecter (403), son refresh renvoie 401 et son access token encore valide renvoie 403.
   - Suspendre un vendeur → ses produits disparaissent de `GET /products`, `GET /products/:id` renvoie 404, l'ajout au panier renvoie 404 et un checkout avec un de ses produits déjà dans le panier renvoie 409.
@@ -494,7 +494,7 @@
 
 ### B12 — Couverture et parcours complet
 
-- [ ] **B12.1 Parcours d'achat complet** (`test/purchase-flow.e2e-spec.ts`)
+- [x] **B12.1 Parcours d'achat complet** (`test/purchase-flow.e2e-spec.ts`)
   - Un seul test enchaîné :
     1. inscription d'un vendeur, puis connexion ;
     2. création d'un produit et upload d'une image ;
@@ -505,7 +505,7 @@
     7. le client voit `SHIPPED` dans son historique ;
     8. le dashboard du vendeur affiche le chiffre d'affaires.
 
-- [ ] **B12.2 Couverture : ≥ 80 % des lignes, ≥ 70 % des branches**
+- [x] **B12.2 Couverture : ≥ 80 % des lignes, ≥ 70 % des branches**
   - Ajouter `coverageThreshold: { global: { lines: 80, branches: 70 } }` dans `jest-e2e.json`.
   - Lancer `pnpm test:cov`. Pour chaque fichier sous ces seuils, ajouter des tests E2E sur les cas non couverts (erreurs, cas limites).
   - Pas de tests artificiels ni d'exclusions supplémentaires pour gonfler le chiffre.
