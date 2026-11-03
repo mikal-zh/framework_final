@@ -266,7 +266,7 @@
 
 ### B5 — Inventaire
 
-- [ ] **B5.1 Gestion du stock**
+- [x] **B5.1 Gestion du stock**
   - `GET /seller/inventory?lowStockOnly=&page=` (SELLER) : les produits du vendeur, avec un indicateur `isLowStock`.
   - `PATCH /products/:id/stock` reçoit `{ stockQuantity }`.
   - `PATCH /products/:id/out-of-stock` met le stock à 0.
@@ -278,7 +278,7 @@
   - Installer `@nestjs/event-emitter` à cette étape.
   - Fini quand : les routes fonctionnent et l'événement est émis (vérifiable avec un listener de log temporaire, à retirer).
 
-- [ ] **B5.2 Tests E2E inventaire**
+- [x] **B5.2 Tests E2E inventaire**
   - Mise à jour du stock par le propriétaire (200) ou un non-propriétaire (403) ; stock négatif (400).
   - Mise en rupture de stock.
   - Filtre `lowStockOnly`.
