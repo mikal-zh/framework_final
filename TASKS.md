@@ -91,7 +91,7 @@
   - Décorateurs `@CurrentUser()` et `@Public()`.
   - Fini quand : les fichiers existent avec leurs docstrings.
 
-- [ ] **B0.9 Infrastructure de tests E2E**
+- [x] **B0.9 Infrastructure de tests E2E**
   - `test/jest-e2e.json` charge `.env.test` (setup file avec `dotenv`). Ajouter un `globalSetup` qui lance `prisma migrate reset --force --skip-seed` sur la base de test. Le `globalSetup` s'exécute **avant** les setup files : il doit charger `.env.test` lui-même, sinon il réinitialise la base de dev.
   - `test/utils/create-test-app.ts` : construit le module avec `Test.createTestingModule({ imports: [AppModule] })`, appelle `configureApp` et renvoie `app` et `prisma`. Le mock du service mail y sera ajouté en B9.4.
   - `test/utils/reset-database.ts` : `TRUNCATE` de toutes les tables (liste lue dans `pg_tables`, sauf `_prisma_migrations`) avec `RESTART IDENTITY CASCADE`, puis vidage du dossier `uploads-test/`.
@@ -100,6 +100,7 @@
   - Les tests tournent en série (`--runInBand`).
   - Modifier `package.json` pour que `pnpm test:cov` lance **les tests E2E** avec la couverture collectée sur `src/**/*.ts` (dans `jest-e2e.json`, `rootDir` doit pointer sur `api/` pour que `collectCoverageFrom` voie `src/`). Exclure `main.ts`, `*.module.ts`, `*.dto.ts` et `prisma/`.
   - Fini quand : un test de fumée `GET /api/docs-json` → 200 passe avec `pnpm test:e2e`, et `pnpm test:cov` produit un rapport.
+  > NOTE : le `globalSetup` utilise `prisma migrate deploy` au lieu de `migrate reset`. Prisma refuse `migrate reset` lancé par un agent IA, et `deploy` suffit : la base de test est en `tmpfs` (vide à chaque démarrage du conteneur) et `resetDatabase` vide les tables avant chaque test.
 
 - [ ] **B0.10 Seed**
   - `prisma/seed.ts` : un admin, deux vendeurs, deux clients (mot de passe `Password123!`), les catégories Electronics, Fashion, Food, Books et Home, et une vingtaine de produits avec des stocks variés (certains sous 10).
