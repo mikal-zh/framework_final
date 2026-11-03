@@ -52,7 +52,7 @@
   - Dans `api/`, créer `.env.example`, `.env` et `.env.test`. Variables : `NODE_ENV`, `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL=15m`, `REFRESH_TOKEN_TTL_DAYS=7`, `BCRYPT_SALT_ROUNDS` (10, et 4 dans `.env.test`), `CORS_ORIGIN=http://localhost:5173`, `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `UPLOAD_DIR` (`uploads`, et `uploads-test` dans `.env.test`), `APP_URL=http://localhost:3000`.
   - Fini quand : `docker compose up -d` lance les trois services et Mailpit répond sur `http://localhost:8025`.
 
-- [ ] **B0.3 ESLint et Prettier**
+- [x] **B0.3 ESLint et Prettier**
   - Ajouter `eslint-plugin-jsdoc`. La config est au format *flat* (`eslint.config.mjs`) : les règles ciblées passent par un objet `{ files: [...], rules: {...} }`, pas par `overrides`.
   - Activer `jsdoc/require-jsdoc` (fonctions, méthodes, classes) uniquement sur `*.service.ts`, `*.controller.ts`, `*.guard.ts`, `*.strategy.ts`, `*.filter.ts`, `*.listener.ts`, `*.pipe.ts`, `src/common/**`.
   - Activer `id-length` (`min: 2`, `exceptions: ['_', 'i']`, `properties: 'never'`) et `@typescript-eslint/no-explicit-any: error`.
