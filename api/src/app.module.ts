@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
@@ -9,6 +10,7 @@ import {
   validateEnvironment,
 } from './config/environment.validation';
 import { PrismaModule } from './prisma/prisma.module';
+import { ProductsModule } from './products/products.module';
 
 const AUTH_THROTTLE_WINDOW_MS = 60_000;
 const AUTH_THROTTLE_MAX_REQUESTS = 10;
@@ -36,9 +38,11 @@ const AUTH_THROTTLE_MAX_REQUESTS = 10;
           NodeEnvironment.Test,
       }),
     }),
+    EventEmitterModule.forRoot(),
     PrismaModule,
     AuthModule,
     CategoriesModule,
+    ProductsModule,
   ],
 })
 export class AppModule {}

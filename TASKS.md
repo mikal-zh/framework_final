@@ -210,13 +210,13 @@
 
 ### B3 — Produits
 
-- [ ] **B3.1 Génération du SKU**
+- [x] **B3.1 Génération du SKU**
   - Service `SkuGenerator` : format `{CATEGORY_PREFIX}-{SELLER_SHORT_ID}-{SEQUENCE}` (par exemple `ELE-7F3A-00042`).
   - Le préfixe correspond aux trois premières lettres de la catégorie en majuscules. La séquence est obtenue en incrémentant atomiquement `User.productSequence` (`prisma.user.update({ data: { productSequence: { increment: 1 } } })`), dans la même transaction que la création du produit.
   - Ne pas utiliser « nombre de produits + 1 » : après une suppression, ce nombre redonne un SKU déjà existant.
   - Fini quand : le SKU est généré à la création, jamais fourni par le client.
 
-- [ ] **B3.2 CRUD produits**
+- [x] **B3.2 CRUD produits**
   - `POST /products` (SELLER) : `name`, `description`, `priceInCents` (entier > 0), `stockQuantity` (entier ≥ 0), `categoryId` (doit exister, sinon 400).
   - `GET /products/:id` est public. Produit inexistant, archivé ou d'un vendeur suspendu → 404.
   - Chaque image renvoyée contient une `url` absolue construite avec `APP_URL` (helper `buildImageUrl(storedFilename)`).
@@ -225,7 +225,7 @@
   - Helper `findOwnedProductOrThrow(productId, sellerId)` pour le contrôle de propriété.
   - Fini quand : le CRUD fonctionne dans Swagger.
 
-- [ ] **B3.3 Recherche, filtres et tri**
+- [x] **B3.3 Recherche, filtres et tri**
   - `GET /products` est public. Paramètres : `search` (nom et description, insensible à la casse), `categoryId`, `minPrice`, `maxPrice`, `inStock` (booléen), `sellerId`, `sortBy` (`price`, `createdAt`, `soldCount`), `sortOrder`, `page` et `limit`.
   - Réponse paginée. Chaque produit renvoyé inclut la catégorie, sa première image (avec `url`) et le `storeName` du vendeur.
   - Produits archivés et produits des vendeurs suspendus exclus.
@@ -233,7 +233,7 @@
   - `minPrice > maxPrice` → 400.
   - Fini quand : chaque filtre fonctionne seul et combiné aux autres.
 
-- [ ] **B3.4 Tests E2E produits**
+- [x] **B3.4 Tests E2E produits**
   - Création par un vendeur (201, SKU au bon format), SKU unique après la suppression d'un produit, par un client (403), sans token (401), avec un champ manquant (400) ou un prix négatif (400).
   - Lecture d'un produit existant (200), inexistant (404) ou archivé (404).
   - Mise à jour par le propriétaire (200), par un autre vendeur (403) ou avec `stockQuantity` dans le body (400).
