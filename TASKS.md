@@ -460,23 +460,23 @@
 
 ### B10 — Dashboard vendeur
 
-- [ ] **B10.1 Résumé**
+- [x] **B10.1 Résumé**
   - `GET /seller/dashboard/summary?period=day|week|month` : `totalRevenueInCents` et `orderCount` (commandes non annulées) sur la période, avec la comparaison à la période précédente (`previousRevenueInCents`, `previousOrderCount`).
   - Périodes **calendaires en UTC** (`PLAN.md` § 4) : `day` = depuis minuit, comparé à hier entier ; `week` = depuis lundi, comparé à la semaine précédente ; `month` = depuis le 1er, comparé au mois précédent. Le calcul des bornes est une fonction pure `getPeriodBounds(period, now)` qui reçoit la date courante en paramètre, pour être testable.
 
-- [ ] **B10.2 Tendance des ventes**
+- [x] **B10.2 Tendance des ventes**
   - `GET /seller/dashboard/sales-trend?from=&to=&granularity=day|week|month`.
   - `prisma.$queryRaw` avec `date_trunc` et des paramètres liés (jamais de concaténation de chaînes). La granularité est validée par une liste blanche.
   - Les périodes sans vente sont remplies avec 0 (`generate_series` en SQL, ou complété en TypeScript).
   - `COUNT` et `SUM` sont castés en `::int` dans le SQL : sinon Prisma renvoie des `BigInt` et la sérialisation JSON plante.
   - Réponse : `[{ periodStart, revenueInCents, orderCount }]`.
 
-- [ ] **B10.3 Top produits, statuts et stock faible**
+- [x] **B10.3 Top produits, statuts et stock faible**
   - `GET /seller/dashboard/top-products?limit=5` : à partir des `OrderItem` des commandes non annulées, groupés par produit (quantité vendue et chiffre d'affaires).
   - `GET /seller/dashboard/status-breakdown` : nombre de commandes par statut, en incluant les statuts à 0.
   - `GET /seller/dashboard/low-stock`.
 
-- [ ] **B10.4 Tests E2E dashboard**
+- [x] **B10.4 Tests E2E dashboard**
   - Créer un jeu de commandes connu avec des dates fixes (en écrivant directement via Prisma dans l'Arrange).
   - Vérifier les chiffres exacts de chaque endpoint, l'exclusion des commandes annulées, l'isolation entre vendeurs (le vendeur A ne voit pas les ventes de B) et l'accès refusé à un client (403).
 
