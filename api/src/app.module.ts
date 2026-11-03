@@ -10,6 +10,7 @@ import {
   NodeEnvironment,
   validateEnvironment,
 } from './config/environment.validation';
+import { OrdersModule } from './orders/orders.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ProductsModule } from './products/products.module';
 
@@ -45,6 +46,7 @@ const AUTH_THROTTLE_MAX_REQUESTS = 10;
     CategoriesModule,
     ProductsModule,
     CartModule,
+    OrdersModule,
   ],
 })
 export class AppModule {}

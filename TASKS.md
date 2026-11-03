@@ -340,12 +340,12 @@
 
 ### B7 — Checkout et commandes client
 
-- [ ] **B7.1 Numéro de commande**
+- [x] **B7.1 Numéro de commande**
   - Service `OrderNumberGenerator` : format `ORD-{YYYYMMDD}-{SEQUENCE sur 6 chiffres}` (date UTC). La séquence vient d'un `upsert` sur `DailyOrderCounter` avec `lastSequence: { increment: 1 }`, ce qui verrouille la ligne et empêche deux checkouts simultanés d'obtenir le même numéro.
   - L'`upsert` doit rester traduisible en `INSERT … ON CONFLICT` par Prisma : `where: { date }` uniquement, la même valeur de `date` dans `create`, aucune relation imbriquée. Sinon Prisma fait une lecture puis une création, et deux premiers checkouts du jour lèvent `P2002`.
   - Le service est utilisé à l'intérieur de la transaction (il reçoit le client de transaction en paramètre).
 
-- [ ] **B7.2 Checkout transactionnel**
+- [x] **B7.2 Checkout transactionnel**
   - `POST /orders/checkout` (CUSTOMER) reçoit `{ shippingAddress: { recipientName, street, city, postalCode, phone } }`.
   - Suivre exactement `PLAN.md` § « Checkout » :
     - tout se passe dans `prisma.$transaction` ;
@@ -362,12 +362,12 @@
   - Réponse 201 : `{ checkoutReference, orders: [{ id, orderNumber, sellerStoreName, totalInCents }] }`.
   - Fini quand : un checkout crée les commandes et décrémente les stocks.
 
-- [ ] **B7.3 Historique et détail (client)**
+- [x] **B7.3 Historique et détail (client)**
   - `GET /orders?status=&from=&to=&page=` : les commandes du client, de la plus récente à la plus ancienne. `from` et `to` sont des dates `YYYY-MM-DD` en UTC, `to` est inclus (`createdAt < to + 1 jour`). Helper partagé `buildDateRangeFilter(from, to)`, réutilisé par les commandes vendeur. `from > to` → 400.
   - `GET /orders/:id` : articles, adresse, vendeur et historique des statuts. Commande d'un autre client → 404.
   - Fini quand : les deux routes fonctionnent.
 
-- [ ] **B7.4 Annulation (client)**
+- [x] **B7.4 Annulation (client)**
   - `PATCH /orders/:id/cancel` : uniquement depuis `PENDING`, sinon 409.
   - Dans une même transaction : restaurer le stock, décrémenter `soldCount`, remettre `lowStockAlertSentAt` à nul si le stock repasse au-dessus du seuil, et ajouter une entrée d'historique. Cette logique est partagée avec l'annulation vendeur (B8.2).
   - Émettre `order.status-changed`.
@@ -381,17 +381,17 @@
 
 ### B8 — Commandes vendeur
 
-- [ ] **B8.1 Machine à états**
+- [x] **B8.1 Machine à états**
   - `src/orders/order-status-transitions.ts` : une table `ALLOWED_TRANSITIONS` par rôle (voir `PLAN.md` § « Machine à états ») et la fonction `assertStatusTransition(fromStatus, toStatus, actorRole)`, qui lève une 409.
   - La fonction est pure et documentée.
 
-- [ ] **B8.2 Routes vendeur**
+- [x] **B8.2 Routes vendeur**
   - `GET /seller/orders?status=&from=&to=&search=&page=` : `search` porte sur le numéro de commande ou le nom du client.
   - `GET /seller/orders/:id` : client (nom, email), articles, quantités, total, adresse et historique. Commande d'un autre vendeur → 404.
   - `PATCH /seller/orders/:id/status` reçoit `{ status }`. Il valide la transition, écrit l'historique et, si le nouveau statut est `CANCELLED`, restaure le stock. Il émet `order.status-changed`.
   - Fini quand : un vendeur peut faire passer une commande de `PENDING` à `DELIVERED`.
 
-- [ ] **B8.3 Tests E2E commandes** (`orders.e2e-spec.ts` et `seller-orders.e2e-spec.ts`)
+- [x] **B8.3 Tests E2E commandes** (`orders.e2e-spec.ts` et `seller-orders.e2e-spec.ts`)
   - Checkout valide (201, stock décrémenté, panier vide).
   - Panier vide (400) ; stock insuffisant (409, stock inchangé).
   - Panier multi-vendeurs → deux commandes avec le même `checkoutReference`.
