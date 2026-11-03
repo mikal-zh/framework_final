@@ -564,11 +564,11 @@
 
 ## Fin — Vérification et livrables
 
-- [ ] **V1 Recette manuelle**
+- [x] **V1 Recette manuelle**
   - Repartir d'une base vide (`prisma migrate reset`, puis le seed) et dérouler les 10 user stories du sujet dans l'interface, en vérifiant les emails dans Mailpit.
   - Noter dans `final_project/DEMO_CHECKLIST.md` le chemin exact de chaque démo (comptes, clics, résultat attendu).
 
-- [ ] **V2 Script de la vidéo**
+- [x] **V2 Script de la vidéo**
   - Rédiger `final_project/VIDEO_SCRIPT.md`. Pour chaque user story : la démo dans l'interface, puis les fichiers de code à montrer, dans l'ordre (controller → DTO → service → test E2E).
   - Ajouter une partie dédiée à l'architecture : guards, checkout transactionnel, machine à états, événements → emails, intercepteur de refresh.
 
