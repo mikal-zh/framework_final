@@ -287,7 +287,7 @@
 
 ### B6 — Panier
 
-- [ ] **B6.1 Module cart** (CUSTOMER uniquement)
+- [x] **B6.1 Module cart** (CUSTOMER uniquement)
   - Le panier est créé automatiquement au premier accès.
   - `GET /cart` renvoie les articles avec le produit, `lineTotalInCents` et `totalInCents`.
   - `POST /cart/items` reçoit `{ productId, quantity }`. Si le produit est déjà dans le panier, les quantités s'additionnent.
@@ -296,7 +296,7 @@
   - Un article d'un autre client → 404.
   - Fini quand : toutes les routes fonctionnent.
 
-- [ ] **B6.2 Tests E2E panier**
+- [x] **B6.2 Tests E2E panier**
   - Ajout (201), cumul des quantités, quantité supérieure au stock (409), quantité 0 (400).
   - Total calculé correctement ; mise à jour ; suppression ; vidage.
   - Accès par un vendeur (403) ; article d'un autre client (404).
