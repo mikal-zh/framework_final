@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.test
+api/uploads/
+api/uploads-test/
+*.log
+.DS_Store
