@@ -69,7 +69,7 @@
   - Lancer `prisma migrate dev --name init`.
   - Fini quand : la migration est appliquée et `prisma studio` montre toutes les tables.
 
-- [ ] **B0.6 Configuration partagée de l'application**
+- [x] **B0.6 Configuration partagée de l'application**
   - Créer `src/app.setup.ts` qui exporte `configureApp(app)` :
     - préfixe global `/api` ;
     - `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`) ;
