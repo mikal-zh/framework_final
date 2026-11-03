@@ -534,14 +534,14 @@
 
 ### F7 — Dashboard et admin web
 
-- [ ] **F7.1 Page Dashboard `/seller/dashboard`**
+- [x] **F7.1 Page Dashboard `/seller/dashboard`**
   - Cartes de KPI (chiffre d'affaires et nombre de commandes avec le sélecteur jour/semaine/mois, et la variation par rapport à la période précédente).
   - Courbe des ventes (Recharts `LineChart`).
   - Top produits (`BarChart`) et répartition des statuts (`PieChart` ou barres).
   - Liste des produits en stock faible avec un lien vers l'inventaire.
   - Fini quand : les données du seed s'affichent correctement.
 
-- [ ] **F7.2 Pages Admin `/admin/categories` et `/admin/users`**
+- [x] **F7.2 Pages Admin `/admin/categories` et `/admin/users`**
   - CRUD des catégories ; liste des utilisateurs avec recherche, filtre par rôle et bouton suspendre / réactiver.
 
 ### F8 — Finitions

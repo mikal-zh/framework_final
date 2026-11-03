@@ -3,6 +3,8 @@ import { createBrowserRouter } from 'react-router';
 import type { Role } from './api/types';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
+import { AdminCategoriesPage } from './pages/admin/AdminCategoriesPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { CartPage } from './pages/cart/CartPage';
@@ -13,6 +15,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { MyOrderDetailPage } from './pages/orders/MyOrderDetailPage';
 import { MyOrdersPage } from './pages/orders/MyOrdersPage';
 import { OrderConfirmationPage } from './pages/orders/OrderConfirmationPage';
+import { DashboardPage } from './pages/seller/DashboardPage';
 import { InventoryPage } from './pages/seller/InventoryPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
 import { SellerOrderDetailPage } from './pages/seller/SellerOrderDetailPage';
@@ -47,6 +50,7 @@ export const router = createBrowserRouter([
       },
       { path: '/orders/:orderId', element: restrictedTo(['CUSTOMER'], <MyOrderDetailPage />) },
 
+      { path: '/seller/dashboard', element: restrictedTo(['SELLER'], <DashboardPage />) },
       { path: '/seller/products', element: restrictedTo(['SELLER'], <SellerProductsPage />) },
       { path: '/seller/products/new', element: restrictedTo(['SELLER'], <ProductFormPage />) },
       {
@@ -59,6 +63,9 @@ export const router = createBrowserRouter([
         path: '/seller/orders/:orderId',
         element: restrictedTo(['SELLER'], <SellerOrderDetailPage />),
       },
+
+      { path: '/admin/categories', element: restrictedTo(['ADMIN'], <AdminCategoriesPage />) },
+      { path: '/admin/users', element: restrictedTo(['ADMIN'], <AdminUsersPage />) },
 
       { path: '*', element: <NotFoundPage /> },
     ],
