@@ -520,7 +520,7 @@
     - les décorateurs Swagger présents sur toutes les routes et tous les DTO.
   - Corriger ce qui ne respecte pas ces règles.
 
-- [ ] **B12.4 README racine (partie API)**
+- [x] **B12.4 README racine (partie API)**
   - `final_project/README.md`, en anglais :
     - présentation et user stories couvertes ;
     - stack ;
