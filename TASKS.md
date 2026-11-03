@@ -557,7 +557,7 @@
 - [x] **F8.3 Revue de style web**
   - Mêmes vérifications que B12.3 sur `src/`.
 
-- [ ] **F8.4 README racine (partie web)**
+- [x] **F8.4 README racine (partie web)**
   - Ajouter au `README.md` racine une section en anglais sur le web : stack, structure des dossiers, gestion des tokens (pourquoi en mémoire + cookie httpOnly), lancement (`cd web && pnpm install && pnpm dev`) et variables d'environnement.
 
 ---

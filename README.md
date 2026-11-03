@@ -26,7 +26,8 @@ Sellers manage a catalogue, their inventory and their orders, and follow their s
 9. [API endpoints](#9-api-endpoints)
 10. [Security](#10-security)
 11. [Tests and coverage](#11-tests-and-coverage)
-12. [Coding conventions](#12-coding-conventions)
+12. [Web application](#12-web-application)
+13. [Coding conventions](#13-coding-conventions)
 
 ---
 
@@ -101,7 +102,7 @@ final_project/
 │   │   ├── mail/               MailService + Handlebars templates
 │   │   └── admin/              User moderation
 │   └── test/                   One E2E spec per feature + utils/ + fixtures/
-└── web/                        React app (see section "Web application")
+└── web/                        React app (see section 12)
 ```
 
 Each feature folder follows the same layout: `*.module.ts` (wiring), `*.controller.ts` (HTTP: routes, status codes, Swagger), `*.service.ts` (business logic), `dto/` (validated input and documented output).
@@ -295,7 +296,60 @@ Each suite follows the same lifecycle: `beforeAll` builds the real application w
 |---|---|---|---|
 | 98.4 % | 79.7 % | 97.7 % | 98.3 % |
 
-## 12. Coding conventions
+## 12. Web application
+
+### Structure
+
+```
+web/src/
+├── main.tsx                 Providers: TanStack Query, AuthProvider, router, toasts
+├── router.tsx               Every route, with the roles allowed (ProtectedRoute)
+├── api/                     One file per API area: typed functions around Axios
+│   ├── http-client.ts       Axios instance + token interceptors (see below)
+│   ├── types.ts             Response types, aligned with the API DTOs
+│   └── query-keys.ts        Every TanStack Query cache key
+├── auth/                    AuthContext + AuthProvider (session restore on load)
+├── hooks/                   useAuth, useCart, useCategories, useDebouncedValue
+├── lib/                     Pure helpers: price/date formatting, API errors, order status rules, token store
+├── components/
+│   ├── ui/                  Button, form fields, cards, badges, pagination, loading/empty/error states
+│   ├── layout/              App layout, role-based navigation bar, cart badge
+│   ├── products/ orders/    Reusable product and order pieces (cards, tables, timeline, filters)
+│   └── routing/             ProtectedRoute
+└── pages/                   One folder per audience: catalog/, cart/, orders/, seller/, admin/, auth/
+```
+
+### Pages
+
+| Audience | Pages |
+|---|---|
+| Everyone | Catalogue with search, filters, sort and pagination (filters live in the URL, so a filtered page can be shared), product detail with image gallery, login, register |
+| Customer | Cart, checkout, order confirmation, order history with filters, order detail with status timeline and cancellation |
+| Seller | Sales dashboard (KPIs, revenue trend, top products, status breakdown, low stock alerts), product list, product form with image upload, inventory, received orders and status updates |
+| Admin | Categories, users (search, role filter, suspend / reactivate) |
+
+### How tokens are handled
+
+- The **access token** (15 min) is kept **in memory only** (`lib/token-store.ts`), never in `localStorage`: a malicious script injected in the page cannot read it from storage.
+- The **refresh token** lives in an **httpOnly cookie** restricted to `/api/auth`: JavaScript can never read it, the browser sends it automatically.
+- On page load, `AuthProvider` silently calls `/auth/refresh` to restore the session.
+- When a request returns 401, the Axios interceptor refreshes the access token **once** and replays the request. Concurrent refreshes share the same promise: the API rotates refresh tokens and treats a reused token as theft, so two parallel refreshes (for example React StrictMode running effects twice) would otherwise log the user out.
+
+### Running
+
+```bash
+cd web
+cp .env.example .env     # VITE_API_URL=http://localhost:3000/api
+pnpm install
+pnpm dev                 # http://localhost:5173
+pnpm lint && pnpm build  # checks and production build
+```
+
+| Variable | Meaning |
+|---|---|
+| `VITE_API_URL` | Base URL of the API, including the `/api` prefix |
+
+## 13. Coding conventions
 
 - No comment inside function bodies: every explanation lives in the **TSDoc docstring** above the function (enforced by `eslint-plugin-jsdoc` on business code).
 - Explicit names: no single-letter or abbreviated identifiers (enforced by the ESLint `id-length` rule), booleans prefixed with `is` / `has` / `should`, constants in `UPPER_SNAKE_CASE`, no magic numbers.
