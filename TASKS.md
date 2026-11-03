@@ -47,7 +47,7 @@
   - Ajouter `--passWithNoTests` au script `test` (il n'y a pas de tests unitaires).
   - Fini quand : `pnpm start:dev` démarre dans `api/` et le premier commit (avec `PLAN.md` et `TASKS.md`) est fait.
 
-- [ ] **B0.2 Docker Compose**
+- [x] **B0.2 Docker Compose**
   - Créer `docker-compose.yml` **à la racine** avec trois services : `postgres` (5432), `postgres-test` (5433), `mailpit` (1025 / 8025).
   - Dans `api/`, créer `.env.example`, `.env` et `.env.test`. Variables : `NODE_ENV`, `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_ACCESS_TTL=15m`, `REFRESH_TOKEN_TTL_DAYS=7`, `BCRYPT_SALT_ROUNDS` (10, et 4 dans `.env.test`), `CORS_ORIGIN=http://localhost:5173`, `SMTP_HOST`, `SMTP_PORT`, `MAIL_FROM`, `UPLOAD_DIR` (`uploads`, et `uploads-test` dans `.env.test`), `APP_URL=http://localhost:3000`.
   - Fini quand : `docker compose up -d` lance les trois services et Mailpit répond sur `http://localhost:8025`.
