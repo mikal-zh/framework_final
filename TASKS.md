@@ -156,13 +156,13 @@
 
 ### B2 — Catégories
 
-- [ ] **B2.1 Module categories**
+- [x] **B2.1 Module categories**
   - `GET /categories` est public.
   - `POST`, `PATCH` et `DELETE` sont réservés à `ADMIN`. Le `slug` est généré à partir du nom.
   - Supprimer une catégorie qui contient des produits (archivés compris) → 409. Le service compte les produits et lève lui-même la `ConflictException` avant le `delete`, sinon le filtre transforme `P2003` en 400.
   - Fini quand : le CRUD fonctionne.
 
-- [ ] **B2.2 Tests E2E catégories**
+- [x] **B2.2 Tests E2E catégories**
   - Lecture publique, création en admin (201), création en vendeur (403), nom dupliqué (409), suppression d'une catégorie utilisée (409).
 
 ### F0 — Mise en place du web

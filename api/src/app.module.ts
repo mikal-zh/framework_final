@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
+import { CategoriesModule } from './categories/categories.module';
 import {
   EnvironmentVariables,
   NodeEnvironment,
@@ -37,6 +38,7 @@ const AUTH_THROTTLE_MAX_REQUESTS = 10;
     }),
     PrismaModule,
     AuthModule,
+    CategoriesModule,
   ],
 })
 export class AppModule {}
