@@ -58,7 +58,7 @@
   - Activer `id-length` (`min: 2`, `exceptions: ['_', 'i']`, `properties: 'never'`) et `@typescript-eslint/no-explicit-any: error`.
   - Fini quand : `pnpm lint` passe, et une fonction de service sans docstring déclenche bien une erreur (tester puis retirer).
 
-- [ ] **B0.4 Configuration**
+- [x] **B0.4 Configuration**
   - Installer `@nestjs/config`, rendre `ConfigModule` global et valider les variables d'environnement au démarrage (schéma `class-validator` ou `joi`).
   - Fini quand : l'API refuse de démarrer avec un message clair si `JWT_ACCESS_SECRET` manque.
 
