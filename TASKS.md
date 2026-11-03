@@ -109,7 +109,7 @@
 
 ### B1 — Authentification
 
-- [ ] **B1.1 Inscription**
+- [x] **B1.1 Inscription**
   - `POST /auth/register`. DTO : `email` (format valide), `password` (au moins 8 caractères, avec majuscule, minuscule et chiffre), `fullName`, `role` (`CUSTOMER` ou `SELLER` uniquement), `storeName` (obligatoire si `SELLER`).
   - Hachage bcrypt avec `BCRYPT_SALT_ROUNDS`.
   - Les champs texte sont nettoyés avec `trim`, et l'email est mis en minuscules.
@@ -117,27 +117,27 @@
   - Email déjà pris → 409.
   - Fini quand : la route est documentée dans Swagger.
 
-- [ ] **B1.2 Connexion et tokens**
+- [x] **B1.2 Connexion et tokens**
   - `POST /auth/login` renvoie `{ accessToken, user }`.
   - Le refresh token est une chaîne **opaque** (`randomBytes(64).toString('base64url')`), pas un JWT. Il est stocké haché en **SHA-256** (`createHash('sha256')`) dans `RefreshToken.tokenHash`, valable `REFRESH_TOKEN_TTL_DAYS` jours, et envoyé en cookie `refresh_token` (`httpOnly`, `sameSite: 'lax'`, `path: '/api/auth'`, `secure` en production). Ne pas utiliser bcrypt ici (voir « Pièges connus »).
   - Mauvais identifiants → 401 avec un message générique. Compte suspendu → 403.
   - `@nestjs/throttler` sur `login` et `register`, désactivé quand `NODE_ENV=test` (`.env.test` définit `NODE_ENV=test`).
   - Fini quand : la connexion renvoie le token et pose le cookie.
 
-- [ ] **B1.3 Guards**
+- [x] **B1.3 Guards**
   - `JwtStrategy` et `JwtAuthGuard` enregistrés **globalement** (`APP_GUARD`), avec `@Public()` pour les exceptions.
   - `JwtStrategy.validate` recharge l'utilisateur : supprimé → 401, suspendu → 403.
   - `RolesGuard` global avec `@Roles(...)`.
   - Fini quand : une route sans token renvoie 401 et une route avec un rôle insuffisant renvoie 403.
 
-- [ ] **B1.4 Refresh, logout et me**
+- [x] **B1.4 Refresh, logout et me**
   - `POST /auth/refresh` lit le cookie, calcule son SHA-256 et cherche la ligne par `tokenHash`. Cookie absent, token inconnu ou expiré → 401. Sinon, il fait la **rotation** : il révoque l'ancien, en crée un nouveau et renvoie un nouvel access token.
   - Réutilisation d'un token déjà révoqué → révoquer tous les tokens de l'utilisateur et renvoyer 401.
   - `POST /auth/logout` révoque le token et efface le cookie (même `path` que lors de sa création).
   - `GET /auth/me` renvoie l'utilisateur courant.
   - Fini quand : les quatre routes fonctionnent dans Swagger ou avec curl.
 
-- [ ] **B1.5 Tests E2E de l'authentification** (`test/auth.e2e-spec.ts`)
+- [x] **B1.5 Tests E2E de l'authentification** (`test/auth.e2e-spec.ts`)
   - Cas couverts :
     - inscription valide (201) ;
     - email invalide (400) ;
