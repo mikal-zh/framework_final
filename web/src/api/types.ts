@@ -72,6 +72,7 @@ export interface CartItem {
   id: string;
   quantity: number;
   lineTotalInCents: number;
+  isAvailable: boolean;
   product: Product;
 }
 
@@ -92,7 +93,12 @@ export interface ShippingAddress {
 
 export interface CheckoutResult {
   checkoutReference: string;
-  orders: { id: string; orderNumber: string; sellerStoreName: string | null; totalInCents: number }[];
+  orders: {
+    id: string;
+    orderNumber: string;
+    sellerStoreName: string | null;
+    totalInCents: number;
+  }[];
 }
 
 export interface OrderSummary {

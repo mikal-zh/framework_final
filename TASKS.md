@@ -303,20 +303,20 @@
 
 ### F2 — Catalogue
 
-- [ ] **F2.1 Page Catalogue `/`**
+- [x] **F2.1 Page Catalogue `/`**
   - Grille de produits, barre de recherche (avec debounce), filtres (catégorie, prix min/max, en stock), tri et pagination.
   - Les filtres sont synchronisés avec l'URL (`useSearchParams`).
   - États de chargement, liste vide et erreur.
   - Fini quand : tous les filtres fonctionnent et l'URL est partageable.
 
-- [ ] **F2.2 Page Détail produit `/products/:id`**
+- [x] **F2.2 Page Détail produit `/products/:id`**
   - Galerie d'images, prix formaté (helper `formatPrice(priceInCents)`), stock, vendeur, SKU.
   - Sélecteur de quantité et bouton « Add to cart » (clients seulement).
   - Fini quand : l'ajout au panier fonctionne et affiche un toast.
 
 ### F3 — Panier web
 
-- [ ] **F3.1 Page Panier `/cart`**
+- [x] **F3.1 Page Panier `/cart`**
   - Liste des articles, modification des quantités, suppression et total.
   - Badge du nombre d'articles dans la barre de navigation.
   - Bouton « Checkout » (la page cible arrive en F5).
@@ -324,13 +324,13 @@
 
 ### F4 — Espace vendeur : produits
 
-- [ ] **F4.1 Page Mes produits `/seller/products`**
+- [x] **F4.1 Page Mes produits `/seller/products`**
   - Tableau des produits du vendeur avec recherche et pagination, alimenté par `GET /products?sellerId=<moi>&search=`.
   - Formulaire de création et de modification (React Hook Form + Zod). Le prix est saisi en unités et converti en centimes.
   - Suppression avec confirmation.
   - Fini quand : le CRUD complet fonctionne depuis l'interface.
 
-- [ ] **F4.2 Gestion des images**
+- [x] **F4.2 Gestion des images**
   - Dans le formulaire produit : upload multiple avec aperçu, validation côté client (type, taille, maximum 5) et suppression d'une image.
   - Fini quand : les images uploadées apparaissent dans le catalogue.
 
