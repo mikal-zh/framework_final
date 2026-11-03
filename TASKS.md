@@ -430,26 +430,26 @@
 
 ### F5 — Commandes côté client
 
-- [ ] **F5.1 Page Checkout `/checkout`**
+- [x] **F5.1 Page Checkout `/checkout`**
   - Récapitulatif du panier, formulaire d'adresse (Zod), bouton « Place order ».
   - En cas de 409 (stock insuffisant), afficher le message et revenir au panier.
   - Fini quand : la commande est passée et redirige vers la confirmation.
 
-- [ ] **F5.2 Page Confirmation `/orders/confirmation/:checkoutReference`**
+- [x] **F5.2 Page Confirmation `/orders/confirmation/:checkoutReference`**
   - Affiche le ou les numéros de commande et les totaux.
 
-- [ ] **F5.3 Pages Mes commandes `/orders` et Détail `/orders/:id`**
+- [x] **F5.3 Pages Mes commandes `/orders` et Détail `/orders/:id`**
   - Liste avec filtres (statut, plage de dates) et pagination.
   - Le détail affiche les articles, l'adresse, une **timeline** des statuts et un bouton « Cancel » visible seulement si la commande est `PENDING`.
   - Fini quand : l'annulation met à jour la page.
 
 ### F6 — Espace vendeur : inventaire et commandes
 
-- [ ] **F6.1 Page Inventaire `/seller/inventory`**
+- [x] **F6.1 Page Inventaire `/seller/inventory`**
   - Tableau avec badge « Low stock », modification du stock sur la ligne, bouton « Mark out of stock » et filtre « Low stock only ».
   - Fini quand : modifier le stock met à jour le badge.
 
-- [ ] **F6.2 Pages Commandes reçues `/seller/orders` et Détail**
+- [x] **F6.2 Pages Commandes reçues `/seller/orders` et Détail**
   - Liste avec filtres (statut, dates, recherche).
   - Le détail affiche le client, les articles, le total et l'adresse, avec des boutons d'action limités aux transitions autorisées (même table que l'API, dans `src/lib/order-status.ts`).
   - Fini quand : le vendeur fait avancer une commande jusqu'à `DELIVERED`.

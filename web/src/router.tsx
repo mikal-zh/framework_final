@@ -1,17 +1,33 @@
+import type { ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router';
+import type { Role } from './api/types';
 import { AppLayout } from './components/layout/AppLayout';
 import { ProtectedRoute } from './components/routing/ProtectedRoute';
 import { LoginPage } from './pages/auth/LoginPage';
 import { RegisterPage } from './pages/auth/RegisterPage';
 import { CartPage } from './pages/cart/CartPage';
+import { CheckoutPage } from './pages/cart/CheckoutPage';
 import { CatalogPage } from './pages/catalog/CatalogPage';
 import { ProductDetailPage } from './pages/catalog/ProductDetailPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { MyOrderDetailPage } from './pages/orders/MyOrderDetailPage';
+import { MyOrdersPage } from './pages/orders/MyOrdersPage';
+import { OrderConfirmationPage } from './pages/orders/OrderConfirmationPage';
+import { InventoryPage } from './pages/seller/InventoryPage';
 import { ProductFormPage } from './pages/seller/ProductFormPage';
+import { SellerOrderDetailPage } from './pages/seller/SellerOrderDetailPage';
+import { SellerOrdersPage } from './pages/seller/SellerOrdersPage';
 import { SellerProductsPage } from './pages/seller/SellerProductsPage';
 
 /**
- * Every page of the app. Protected pages are wrapped in `ProtectedRoute` with the roles allowed.
+ * Declares a page reserved to some roles. Guests are redirected to the login page.
+ */
+function restrictedTo(roles: Role[], page: ReactNode) {
+  return <ProtectedRoute roles={roles}>{page}</ProtectedRoute>;
+}
+
+/**
+ * Every page of the app, grouped by audience.
  */
 export const router = createBrowserRouter([
   {
@@ -21,38 +37,29 @@ export const router = createBrowserRouter([
       { path: '/products/:productId', element: <ProductDetailPage /> },
       { path: '/login', element: <LoginPage /> },
       { path: '/register', element: <RegisterPage /> },
+
+      { path: '/cart', element: restrictedTo(['CUSTOMER'], <CartPage />) },
+      { path: '/checkout', element: restrictedTo(['CUSTOMER'], <CheckoutPage />) },
+      { path: '/orders', element: restrictedTo(['CUSTOMER'], <MyOrdersPage />) },
       {
-        path: '/cart',
-        element: (
-          <ProtectedRoute roles={['CUSTOMER']}>
-            <CartPage />
-          </ProtectedRoute>
-        ),
+        path: '/orders/confirmation/:checkoutReference',
+        element: restrictedTo(['CUSTOMER'], <OrderConfirmationPage />),
       },
-      {
-        path: '/seller/products',
-        element: (
-          <ProtectedRoute roles={['SELLER']}>
-            <SellerProductsPage />
-          </ProtectedRoute>
-        ),
-      },
-      {
-        path: '/seller/products/new',
-        element: (
-          <ProtectedRoute roles={['SELLER']}>
-            <ProductFormPage />
-          </ProtectedRoute>
-        ),
-      },
+      { path: '/orders/:orderId', element: restrictedTo(['CUSTOMER'], <MyOrderDetailPage />) },
+
+      { path: '/seller/products', element: restrictedTo(['SELLER'], <SellerProductsPage />) },
+      { path: '/seller/products/new', element: restrictedTo(['SELLER'], <ProductFormPage />) },
       {
         path: '/seller/products/:productId/edit',
-        element: (
-          <ProtectedRoute roles={['SELLER']}>
-            <ProductFormPage />
-          </ProtectedRoute>
-        ),
+        element: restrictedTo(['SELLER'], <ProductFormPage />),
       },
+      { path: '/seller/inventory', element: restrictedTo(['SELLER'], <InventoryPage />) },
+      { path: '/seller/orders', element: restrictedTo(['SELLER'], <SellerOrdersPage />) },
+      {
+        path: '/seller/orders/:orderId',
+        element: restrictedTo(['SELLER'], <SellerOrderDetailPage />),
+      },
+
       { path: '*', element: <NotFoundPage /> },
     ],
   },
