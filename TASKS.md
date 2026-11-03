@@ -167,16 +167,16 @@
 
 ### F0 — Mise en place du web
 
-- [ ] **F0.1 Créer le projet**
+- [x] **F0.1 Créer le projet**
   - Depuis `final_project/` : `pnpm create vite web --template react-ts` (pas de `git init`, le dépôt existe déjà).
   - Installer Tailwind, React Router, TanStack Query, Axios, React Hook Form, Zod, `@hookform/resolvers`, Recharts et une librairie de toasts (`sonner`).
   - Fini quand : `pnpm dev` affiche une page stylée avec Tailwind.
 
-- [ ] **F0.2 ESLint**
+- [x] **F0.2 ESLint**
   - Mêmes règles que l'API : `id-length`, `no-explicit-any`, et `jsdoc/require-jsdoc` sur `src/hooks/**`, `src/api/**` et `src/lib/**`.
   - Fini quand : `pnpm lint` passe.
 
-- [ ] **F0.3 Client API**
+- [x] **F0.3 Client API**
   - `src/api/http-client.ts` : instance Axios avec `baseURL = import.meta.env.VITE_API_URL` et `withCredentials: true`.
   - L'access token est stocké dans un module mémoire (`src/lib/token-store.ts`), jamais dans `localStorage`.
   - Un intercepteur de requête ajoute le header `Authorization`.
@@ -184,7 +184,7 @@
   - Types partagés dans `src/api/types.ts`, alignés sur les réponses de l'API.
   - Fini quand : le client compile et l'intercepteur est documenté par sa docstring.
 
-- [ ] **F0.4 Routing et layout**
+- [x] **F0.4 Routing et layout**
   - `AppLayout` avec une barre de navigation qui dépend du rôle (Catalogue, Panier, Mes commandes / Mes produits, Inventaire, Commandes, Dashboard / Admin).
   - Page 404.
   - `<ProtectedRoute roles={[...]}>` redirige vers `/login` si l'utilisateur n'est pas connecté, et vers `/` si son rôle n'est pas autorisé.
@@ -192,13 +192,13 @@
 
 ### F1 — Authentification web
 
-- [ ] **F1.1 AuthProvider**
+- [x] **F1.1 AuthProvider**
   - Contexte `useAuth()` : `user`, `login`, `register`, `logout`, `isLoading`.
   - Au chargement de l'application, un appel silencieux à `/auth/refresh` restaure la session.
   - Ce refresh passe par la **même promesse partagée** que l'intercepteur de F0.3 (`refreshAccessToken()` dans `src/api/`). En dev, React StrictMode exécute les effets deux fois : sans cette promesse partagée, le second appel réutilise le token déjà rotaté, l'API y voit une réutilisation (B1.4) et révoque toute la session.
   - Fini quand : un rechargement de la page garde l'utilisateur connecté, en dev (StrictMode actif) comme en build.
 
-- [ ] **F1.2 Pages Login et Register**
+- [x] **F1.2 Pages Login et Register**
   - Formulaires React Hook Form + Zod avec les mêmes règles que le backend.
   - Le champ `storeName` n'apparaît que si le rôle choisi est `SELLER`.
   - Les erreurs de l'API sont affichées.
