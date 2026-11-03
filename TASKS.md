@@ -102,7 +102,7 @@
   - Fini quand : un test de fumée `GET /api/docs-json` → 200 passe avec `pnpm test:e2e`, et `pnpm test:cov` produit un rapport.
   > NOTE : le `globalSetup` utilise `prisma migrate deploy` au lieu de `migrate reset`. Prisma refuse `migrate reset` lancé par un agent IA, et `deploy` suffit : la base de test est en `tmpfs` (vide à chaque démarrage du conteneur) et `resetDatabase` vide les tables avant chaque test.
 
-- [ ] **B0.10 Seed**
+- [x] **B0.10 Seed**
   - `prisma/seed.ts` : un admin, deux vendeurs, deux clients (mot de passe `Password123!`), les catégories Electronics, Fashion, Food, Books et Home, et une vingtaine de produits avec des stocks variés (certains sous 10).
   - Les SKU du seed suivent le format de `PLAN.md` § 4 et `User.productSequence` de chaque vendeur est mis à jour en conséquence. Les commandes seront ajoutées au seed en B7.5.
   - Fini quand : `pnpm prisma db seed` remplit la base de dev.

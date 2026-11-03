@@ -18,7 +18,9 @@
     "test:cov": "jest --config ./test/jest-e2e.json --runInBand --coverage",
     "test:e2e": "jest --config ./test/jest-e2e.json --runInBand",
     "test:unit": "jest --passWithNoTests",
-    "test": "pnpm test:e2e"
+    "test": "pnpm test:e2e",
+    "db:seed": "prisma db seed",
+    "db:migrate": "prisma migrate dev"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
@@ -93,5 +95,8 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "prisma": {
+    "seed": "ts-node --transpile-only prisma/seed.ts"
   }
 }
