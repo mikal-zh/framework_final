@@ -1,8 +1,10 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { HttpAdapterHost } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter';
 import { EnvironmentVariables } from './config/environment.validation';
 
 export const API_PREFIX = 'api';
@@ -10,7 +12,7 @@ export const SWAGGER_PATH = `${API_PREFIX}/docs`;
 
 /**
  * Applies every cross-cutting setting of the application: route prefix, validation,
- * security headers, cookies, CORS and Swagger.
+ * Prisma error mapping, security headers, cookies, CORS and Swagger.
  * It is shared by `main.ts` and the E2E tests so both run exactly the same configuration.
  *
  * @param app - The Nest application to configure.
@@ -28,6 +30,8 @@ export function configureApp(app: INestApplication): INestApplication {
       transform: true,
     }),
   );
+  const { httpAdapter } = app.get(HttpAdapterHost);
+  app.useGlobalFilters(new PrismaExceptionFilter(httpAdapter));
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
   app.use(cookieParser());
   app.enableCors({

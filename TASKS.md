@@ -80,7 +80,7 @@
   - `main.ts` appelle `configureApp`, puis sert `UPLOAD_DIR` en statique sous `/uploads` et lance `listen`.
   - Fini quand : `http://localhost:3000/api/docs` affiche Swagger.
 
-- [ ] **B0.7 Filtre d'exceptions Prisma**
+- [x] **B0.7 Filtre d'exceptions Prisma**
   - `PrismaExceptionFilter` : `P2025` → 404, `P2002` → 409, `P2003` → 400. Les autres erreurs Prisma passent au filtre par défaut.
   - Fini quand : le filtre est enregistré dans `configureApp`.
 
