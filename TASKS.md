@@ -373,7 +373,7 @@
   - Émettre `order.status-changed`.
   - Fini quand : l'annulation restaure le stock.
 
-- [ ] **B7.5 Commandes dans le seed**
+- [x] **B7.5 Commandes dans le seed**
   - Compléter `prisma/seed.ts` avec une soixantaine de commandes réparties sur les 60 derniers jours, pour les deux vendeurs et les deux clients, avec des statuts variés (dont quelques `CANCELLED`) et des `OrderStatusHistory` cohérents.
   - Les numéros de commande respectent le format, et `DailyOrderCounter` est mis à jour pour chaque jour utilisé. `soldCount` des produits correspond aux commandes non annulées.
   - Les écritures passent directement par Prisma (pas par l'API), et aucun email n'est envoyé.

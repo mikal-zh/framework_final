@@ -1,8 +1,9 @@
-import { PrismaClient, User } from '@prisma/client';
+import { PrismaClient, Role, User } from '@prisma/client';
 import { hash } from 'bcrypt';
 import { LOW_STOCK_THRESHOLD } from '../src/common/constants';
 import { slugify } from '../src/common/utils/slugify';
 import { formatSku } from '../src/products/sku';
+import { seedOrders } from './seed-orders';
 import {
   SEED_CATEGORIES,
   SEED_PASSWORD,
@@ -124,6 +125,30 @@ function getOrThrow<Value>(map: Map<string, Value>, key: string): Value {
 }
 
 /**
+ * Loads the demo customers, sellers and their products, needed to build demo orders.
+ *
+ * @returns Customers, sellers and products grouped by seller.
+ */
+async function loadOrderContext() {
+  const customers = await prisma.user.findMany({
+    where: { role: Role.CUSTOMER },
+    orderBy: { email: 'asc' },
+  });
+  const sellers = await prisma.user.findMany({
+    where: { role: Role.SELLER },
+    orderBy: { email: 'asc' },
+  });
+  const products = await prisma.product.findMany({ orderBy: { sku: 'asc' } });
+  const productsBySellerId = new Map(
+    sellers.map((seller) => [
+      seller.id,
+      products.filter((product) => product.sellerId === seller.id),
+    ]),
+  );
+  return { customers, sellers, productsBySellerId };
+}
+
+/**
  * Entry point of `pnpm prisma db seed`.
  */
 async function main(): Promise<void> {
@@ -131,8 +156,9 @@ async function main(): Promise<void> {
   const usersByKey = await seedUsers();
   const categoryIdsByName = await seedCategories();
   await seedProducts(usersByKey, categoryIdsByName);
+  const orderCount = await seedOrders(prisma, await loadOrderContext());
   console.log(
-    `Seeded ${SEED_USERS.length} users, ${SEED_CATEGORIES.length} categories and ${SEED_PRODUCTS.length} products.`,
+    `Seeded ${SEED_USERS.length} users, ${SEED_CATEGORIES.length} categories, ${SEED_PRODUCTS.length} products and ${orderCount} orders.`,
   );
 }
 
