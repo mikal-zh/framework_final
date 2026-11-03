@@ -84,7 +84,7 @@
   - `PrismaExceptionFilter` : `P2025` → 404, `P2002` → 409, `P2003` → 400. Les autres erreurs Prisma passent au filtre par défaut.
   - Fini quand : le filtre est enregistré dans `configureApp`.
 
-- [ ] **B0.8 Utilitaires communs**
+- [x] **B0.8 Utilitaires communs**
   - `src/common/constants.ts` : `LOW_STOCK_THRESHOLD = 10`, `MAX_IMAGES_PER_PRODUCT = 5`, `MAX_IMAGE_SIZE_BYTES`, `ALLOWED_IMAGE_MIME_TYPES`, `DEFAULT_PAGE_SIZE`, `MAX_PAGE_SIZE`.
   - `PaginationQueryDto` (`page`, `limit`, validés et transformés en nombres).
   - Helper `buildPaginatedResponse(data, totalItems, page, limit)` qui renvoie `{ data, meta: { page, limit, totalItems, totalPages } }`.

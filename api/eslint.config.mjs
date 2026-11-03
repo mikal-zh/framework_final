@@ -64,7 +64,7 @@ export default tseslint.config(
             ArrowFunctionExpression: false,
           },
           checkConstructors: false,
-          contexts: ['ExportNamedDeclaration > VariableDeclaration'],
+          enableFixer: false,
         },
       ],
     },
