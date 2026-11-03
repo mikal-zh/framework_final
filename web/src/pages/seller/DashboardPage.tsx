@@ -1,17 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link } from 'react-router';
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts';
+import { Bar, BarChart, CartesianGrid, Line, LineChart, Tooltip, XAxis, YAxis } from 'recharts';
 import {
   fetchDashboardSummary,
   fetchLowStockProducts,
@@ -31,6 +21,7 @@ const CHART_COLOR = '#2f6fed';
 const GRID_COLOR = '#e2e8f0';
 const AXIS_TEXT_COLOR = '#64748b';
 const CHART_HEIGHT = 260;
+const CHART_STYLE = { width: '100%', height: CHART_HEIGHT };
 const TOP_PRODUCTS_LIMIT = 5;
 const CENTS_PER_UNIT = 100;
 const PERCENT = 100;
@@ -106,7 +97,7 @@ function PeriodSwitcher<Value extends string>({
   label: string;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex rounded-lg bg-slate-100 p-1">
+    <div role="group" aria-label={label} className="inline-flex w-fit rounded-lg bg-slate-100 p-1">
       {options.map((option) => (
         <button
           key={option}
@@ -246,37 +237,41 @@ function SalesTrendCard() {
         <ErrorState error={trendQuery.error} onRetry={() => trendQuery.refetch()} />
       )}
       {trendQuery.data && (
-        <div style={{ height: CHART_HEIGHT }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={trendQuery.data} margin={{ top: 8, right: 16, bottom: 0, left: 8 }}>
-              <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-              <XAxis
-                dataKey="periodStart"
-                tickFormatter={(isoDate: string) => formatDate(isoDate)}
-                tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
-                tickLine={false}
-                axisLine={{ stroke: GRID_COLOR }}
-                minTickGap={24}
-              />
-              <YAxis
-                tickFormatter={(cents: number) => `$${Math.round(cents / CENTS_PER_UNIT)}`}
-                tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
-                tickLine={false}
-                axisLine={false}
-                width={64}
-              />
-              <Tooltip content={<TrendTooltip />} cursor={{ stroke: AXIS_TEXT_COLOR }} />
-              <Line
-                type="monotone"
-                dataKey="revenueInCents"
-                name="Revenue"
-                stroke={CHART_COLOR}
-                strokeWidth={2}
-                dot={false}
-                activeDot={{ r: 5, stroke: '#ffffff', strokeWidth: 2 }}
-              />
-            </LineChart>
-          </ResponsiveContainer>
+        <div className="w-full">
+          <LineChart
+            responsive
+            style={CHART_STYLE}
+            data={trendQuery.data}
+            margin={{ top: 8, right: 16, bottom: 0, left: 8 }}
+          >
+            <CartesianGrid stroke={GRID_COLOR} vertical={false} />
+            <XAxis
+              dataKey="periodStart"
+              tickFormatter={(isoDate: string) => formatDate(isoDate)}
+              tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
+              tickLine={false}
+              axisLine={{ stroke: GRID_COLOR }}
+              minTickGap={24}
+            />
+            <YAxis
+              tickFormatter={(cents: number) => `$${Math.round(cents / CENTS_PER_UNIT)}`}
+              tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+              width={64}
+            />
+            <Tooltip content={<TrendTooltip />} cursor={{ stroke: AXIS_TEXT_COLOR }} />
+            <Line
+              type="monotone"
+              dataKey="revenueInCents"
+              name="Revenue"
+              stroke={CHART_COLOR}
+              strokeWidth={2}
+              dot={false}
+              isAnimationActive={false}
+              activeDot={{ r: 5, stroke: '#ffffff', strokeWidth: 2 }}
+            />
+          </LineChart>
         </div>
       )}
     </Card>
@@ -299,39 +294,45 @@ function TopProductsCard() {
       )}
       {topProductsQuery.data?.length === 0 && <EmptyState title="No sales yet" />}
       {topProductsQuery.data && topProductsQuery.data.length > 0 && (
-        <div style={{ height: CHART_HEIGHT }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={topProductsQuery.data}
-              layout="vertical"
-              margin={{ top: 0, right: 24, bottom: 0, left: 0 }}
-            >
-              <CartesianGrid stroke={GRID_COLOR} horizontal={false} />
-              <XAxis
-                type="number"
-                allowDecimals={false}
-                tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <YAxis
-                type="category"
-                dataKey="name"
-                width={150}
-                tick={{ fill: '#334155', fontSize: 12 }}
-                tickLine={false}
-                axisLine={false}
-              />
-              <Tooltip
-                cursor={{ fill: '#f1f5f9' }}
-                formatter={(quantity, _name, item) => [
-                  `${String(quantity)} units · ${formatPrice((item.payload as { revenueInCents: number }).revenueInCents)}`,
-                  'Sold',
-                ]}
-              />
-              <Bar dataKey="quantitySold" fill={CHART_COLOR} radius={[0, 4, 4, 0]} barSize={18} />
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="w-full">
+          <BarChart
+            responsive
+            style={CHART_STYLE}
+            data={topProductsQuery.data}
+            layout="vertical"
+            margin={{ top: 0, right: 24, bottom: 0, left: 0 }}
+          >
+            <CartesianGrid stroke={GRID_COLOR} horizontal={false} />
+            <XAxis
+              type="number"
+              allowDecimals={false}
+              tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+            />
+            <YAxis
+              type="category"
+              dataKey="name"
+              width={150}
+              tick={{ fill: '#334155', fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+            />
+            <Tooltip
+              cursor={{ fill: '#f1f5f9' }}
+              formatter={(quantity, _name, item) => [
+                `${String(quantity)} units · ${formatPrice((item.payload as { revenueInCents: number }).revenueInCents)}`,
+                'Sold',
+              ]}
+            />
+            <Bar
+              dataKey="quantitySold"
+              fill={CHART_COLOR}
+              radius={[0, 4, 4, 0]}
+              barSize={18}
+              isAnimationActive={false}
+            />
+          </BarChart>
         </div>
       )}
     </Card>
@@ -357,36 +358,40 @@ function StatusBreakdownCard() {
         <ErrorState error={statusQuery.error} onRetry={() => statusQuery.refetch()} />
       )}
       {chartData && (
-        <div style={{ height: CHART_HEIGHT }}>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 16, right: 8, bottom: 0, left: 0 }}>
-              <CartesianGrid stroke={GRID_COLOR} vertical={false} />
-              <XAxis
-                dataKey="label"
-                tick={{ fill: '#334155', fontSize: 12 }}
-                tickLine={false}
-                axisLine={{ stroke: GRID_COLOR }}
-              />
-              <YAxis
-                allowDecimals={false}
-                tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
-                tickLine={false}
-                axisLine={false}
-                width={32}
-              />
-              <Tooltip
-                cursor={{ fill: '#f1f5f9' }}
-                formatter={(count) => [String(count), 'Orders']}
-              />
-              <Bar
-                dataKey="count"
-                fill={CHART_COLOR}
-                radius={[4, 4, 0, 0]}
-                barSize={28}
-                label={{ position: 'top', fill: '#334155', fontSize: 12 }}
-              />
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="w-full">
+          <BarChart
+            responsive
+            style={CHART_STYLE}
+            data={chartData}
+            margin={{ top: 16, right: 8, bottom: 0, left: 0 }}
+          >
+            <CartesianGrid stroke={GRID_COLOR} vertical={false} />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: '#334155', fontSize: 12 }}
+              tickLine={false}
+              axisLine={{ stroke: GRID_COLOR }}
+            />
+            <YAxis
+              allowDecimals={false}
+              tick={{ fill: AXIS_TEXT_COLOR, fontSize: 12 }}
+              tickLine={false}
+              axisLine={false}
+              width={32}
+            />
+            <Tooltip
+              cursor={{ fill: '#f1f5f9' }}
+              formatter={(count) => [String(count), 'Orders']}
+            />
+            <Bar
+              dataKey="count"
+              fill={CHART_COLOR}
+              radius={[4, 4, 0, 0]}
+              barSize={28}
+              isAnimationActive={false}
+              label={{ position: 'top', fill: '#334155', fontSize: 12 }}
+            />
+          </BarChart>
         </div>
       )}
     </Card>

@@ -546,15 +546,15 @@
 
 ### F8 — Finitions
 
-- [ ] **F8.1 États et erreurs**
+- [x] **F8.1 États et erreurs**
   - Chaque page gère le chargement (skeletons), l'état vide et les erreurs.
   - Les erreurs de l'API sont affichées en toast avec un message lisible.
   - Les formulaires désactivent le bouton pendant l'envoi.
 
-- [ ] **F8.2 Responsive et accessibilité de base**
+- [x] **F8.2 Responsive et accessibilité de base**
   - Utilisable à 375 px de large, avec labels sur tous les champs et focus visible.
 
-- [ ] **F8.3 Revue de style web**
+- [x] **F8.3 Revue de style web**
   - Mêmes vérifications que B12.3 sur `src/`.
 
 - [ ] **F8.4 README racine (partie web)**

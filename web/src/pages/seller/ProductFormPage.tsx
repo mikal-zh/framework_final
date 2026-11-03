@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { fetchProduct } from '../../api/catalog.api';
 import { queryKeys } from '../../api/query-keys';
 import { createProduct, updateProduct } from '../../api/seller-products.api';
-import type { Product } from '../../api/types';
+import type { Category, Product } from '../../api/types';
 import { Button } from '../../components/ui/Button';
 import { ErrorState, Spinner } from '../../components/ui/Feedback';
 import { SelectField, TextAreaField, TextField } from '../../components/ui/FormField';
@@ -29,29 +29,29 @@ type ProductFormValues = z.infer<typeof productFormSchema>;
 
 export function ProductFormPage() {
   const { productId } = useParams();
+  const categoriesQuery = useCategories();
   const productQuery = useQuery({
     queryKey: queryKeys.product(productId ?? ''),
     queryFn: () => fetchProduct(productId ?? ''),
     enabled: productId !== undefined,
   });
 
-  if (productId === undefined) {
-    return <ProductForm />;
-  }
-  if (productQuery.isPending) {
+  if (categoriesQuery.isPending || (productId !== undefined && productQuery.isPending)) {
     return <Spinner />;
+  }
+  if (categoriesQuery.isError) {
+    return <ErrorState error={categoriesQuery.error} onRetry={() => categoriesQuery.refetch()} />;
   }
   if (productQuery.isError) {
     return <ErrorState error={productQuery.error} onRetry={() => productQuery.refetch()} />;
   }
-  return <ProductForm product={productQuery.data} />;
+  return <ProductForm categories={categoriesQuery.data} product={productQuery.data} />;
 }
 
-function ProductForm({ product }: { product?: Product }) {
+function ProductForm({ categories, product }: { categories: Category[]; product?: Product }) {
   const isEditing = product !== undefined;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: categories } = useCategories();
   const {
     register,
     handleSubmit,
@@ -142,7 +142,7 @@ function ProductForm({ product }: { product?: Product }) {
               {...register('categoryId')}
             >
               <option value="">Choose a category…</option>
-              {categories?.map((category) => (
+              {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
                 </option>
