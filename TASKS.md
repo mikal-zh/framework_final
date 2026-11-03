@@ -242,7 +242,7 @@
 
 ### B4 — Images produit
 
-- [ ] **B4.1 Upload multiple**
+- [x] **B4.1 Upload multiple**
   - `POST /products/:id/images` (propriétaire) avec `FilesInterceptor('images', MAX_IMAGES_PER_PRODUCT)` et `memoryStorage` (avec `diskStorage`, `file.buffer` est vide et les magic bytes ne sont pas lisibles).
   - La limite Multer `fileSize = MAX_IMAGE_SIZE_BYTES` renvoie 413.
   - Un pipe `ImageFileValidationPipe` vérifie le type MIME **et** les magic bytes du buffer (JPEG `FF D8 FF`, PNG `89 50 4E 47`, WEBP `RIFF....WEBP`) → 400 sinon.
@@ -251,12 +251,12 @@
   - La réponse 201 renvoie les images avec leur `url`.
   - Fini quand : on peut uploader plusieurs images et les voir sous `/uploads/products/...`.
 
-- [ ] **B4.2 Suppression et réordonnancement**
+- [x] **B4.2 Suppression et réordonnancement**
   - `DELETE /products/:id/images/:imageId` supprime la ligne en base et le fichier.
   - `PATCH /products/:id/images/order` reçoit `{ imageIds: string[] }` et met à jour `position`.
   - Fini quand : les deux routes fonctionnent.
 
-- [ ] **B4.3 Tests E2E images**
+- [x] **B4.3 Tests E2E images**
   - Upload de JPEG et de PNG valides (201).
   - Sans token (401) ; par un non-propriétaire (403).
   - Fichier texte (400) ; `.txt` renommé en `.png` (400).
