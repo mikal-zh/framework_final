@@ -62,7 +62,7 @@
   - Installer `@nestjs/config`, rendre `ConfigModule` global et valider les variables d'environnement au démarrage (schéma `class-validator` ou `joi`).
   - Fini quand : l'API refuse de démarrer avec un message clair si `JWT_ACCESS_SECRET` manque.
 
-- [ ] **B0.5 Prisma et schéma complet**
+- [x] **B0.5 Prisma et schéma complet**
   - Installer `prisma@6` et `@prisma/client@6` (version épinglée, voir `PLAN.md` § 1 ; ne pas passer à Prisma 7).
   - Écrire `prisma/schema.prisma` avec **tous** les modèles et enums de `PLAN.md` section 4 : `Role`, `OrderStatus`, les relations, les contraintes d'unicité, `onDelete` adaptés (`Cascade` pour `CartItem → Product`, `ProductImage → Product` et `CartItem → Cart` ; `Restrict` pour `Product → Category` et `OrderItem → Product`) et les index sur les colonnes filtrées (`Product.name`, `Product.categoryId`, `Product.sellerId`, `Order.status`, `Order.createdAt`).
   - Créer `PrismaService` et un `PrismaModule` global.
