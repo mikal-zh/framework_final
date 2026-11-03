@@ -11,10 +11,16 @@ export const SHOP_EVENTS = {
   stockLow: 'stock.low',
 } as const;
 
+/**
+ * Emitted after a checkout has been committed, once per created order.
+ */
 export class OrderPlacedEvent {
   constructor(public readonly orderId: string) {}
 }
 
+/**
+ * Emitted after an order status change has been committed.
+ */
 export class OrderStatusChangedEvent {
   constructor(
     public readonly orderId: string,
@@ -23,6 +29,9 @@ export class OrderStatusChangedEvent {
   ) {}
 }
 
+/**
+ * Emitted when a product falls below the low stock threshold for the first time.
+ */
 export class StockLowEvent {
   constructor(
     public readonly productId: string,

@@ -9,6 +9,9 @@ import { ProductsController } from './products.controller';
 import { ProductsService } from './products.service';
 import { StockAlertService } from './stock-alert.service';
 
+/**
+ * Products: catalogue, seller management, images, inventory and low stock alerts.
+ */
 @Module({
   controllers: [
     ProductsController,

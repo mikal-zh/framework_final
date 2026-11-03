@@ -4,6 +4,7 @@ import { ALLOWED_IMAGE_MIME_TYPES } from '../../common/constants';
 type AllowedImageMimeType = (typeof ALLOWED_IMAGE_MIME_TYPES)[number];
 
 const WEBP_FORMAT_OFFSET = 8;
+const RIFF_TAG_LENGTH = 4;
 
 /**
  * File signatures ("magic bytes"): the first bytes that every real file of a format starts with.
@@ -17,9 +18,9 @@ const SIGNATURE_CHECKS: Record<
   'image/jpeg': (content) => startsWithBytes(content, [0xff, 0xd8, 0xff]),
   'image/png': (content) => startsWithBytes(content, [0x89, 0x50, 0x4e, 0x47]),
   'image/webp': (content) =>
-    content.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    content.subarray(0, RIFF_TAG_LENGTH).toString('ascii') === 'RIFF' &&
     content
-      .subarray(WEBP_FORMAT_OFFSET, WEBP_FORMAT_OFFSET + 4)
+      .subarray(WEBP_FORMAT_OFFSET, WEBP_FORMAT_OFFSET + RIFF_TAG_LENGTH)
       .toString('ascii') === 'WEBP',
 };
 

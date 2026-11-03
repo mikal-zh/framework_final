@@ -511,7 +511,7 @@
   - Pas de tests artificiels ni d'exclusions supplémentaires pour gonfler le chiffre.
   - Fini quand : `pnpm test:cov` passe avec les seuils. Noter les chiffres dans le README.
 
-- [ ] **B12.3 Revue de style API**
+- [x] **B12.3 Revue de style API**
   - Parcourir tout `src/` et vérifier :
     - aucun commentaire dans les corps de fonctions ;
     - une docstring sur chaque méthode publique de service, controller, guard, pipe, filtre et listener ;

@@ -1,6 +1,9 @@
 import { Global, Module } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
 
+/**
+ * Global module: `PrismaService` can be injected anywhere without importing this module.
+ */
 @Global()
 @Module({
   providers: [PrismaService],

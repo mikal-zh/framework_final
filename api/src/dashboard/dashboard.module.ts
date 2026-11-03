@@ -4,6 +4,9 @@ import { DashboardController } from './dashboard.controller';
 import { DashboardService } from './dashboard.service';
 import { SalesStatisticsService } from './sales-statistics.service';
 
+/**
+ * Seller sales dashboard; also exports the sales statistics used by the weekly report.
+ */
 @Module({
   imports: [ProductsModule],
   controllers: [DashboardController],

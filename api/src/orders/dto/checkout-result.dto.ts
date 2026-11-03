@@ -1,5 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+/**
+ * Short description of an order created by a checkout.
+ */
 export class CreatedOrderDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;

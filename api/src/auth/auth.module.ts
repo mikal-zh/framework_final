@@ -11,6 +11,10 @@ import { RolesGuard } from './guards/roles.guard';
 import { RefreshTokenService } from './refresh-token.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
 
+/**
+ * Authentication (JWT access token + rotating refresh token) and the two global guards
+ * (`JwtAuthGuard` then `RolesGuard`) that protect every route.
+ */
 @Module({
   imports: [
     PassportModule,

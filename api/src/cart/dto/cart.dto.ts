@@ -1,6 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { ProductDto } from '../../products/dto/product.dto';
 
+/**
+ * One line of the cart, with its computed total and availability.
+ */
 export class CartItemDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;

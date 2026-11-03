@@ -17,6 +17,7 @@ export enum NodeEnvironment {
   Test = 'test',
 }
 
+const DEFAULT_PORT = 3000;
 const MIN_SECRET_LENGTH = 16;
 const MIN_BCRYPT_ROUNDS = 4;
 const MAX_BCRYPT_ROUNDS = 15;
@@ -31,7 +32,7 @@ export class EnvironmentVariables {
 
   @Type(() => Number)
   @IsInt()
-  PORT = 3000;
+  PORT = DEFAULT_PORT;
 
   @IsString()
   @IsNotEmpty()

@@ -2,16 +2,25 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { OrderStatus, Role } from '@prisma/client';
 import { PaginationMetaDto } from '../../common/dto/pagination-meta.dto';
 
+/**
+ * Base of the user summaries embedded in an order.
+ */
 export class OrderPartyDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 }
 
+/**
+ * Seller of an order.
+ */
 export class OrderSellerDto extends OrderPartyDto {
   @ApiPropertyOptional({ example: 'TechHub', nullable: true })
   storeName!: string | null;
 }
 
+/**
+ * Customer of an order.
+ */
 export class OrderCustomerDto extends OrderPartyDto {
   @ApiProperty({ example: 'Alice Customer' })
   fullName!: string;
@@ -20,6 +29,9 @@ export class OrderCustomerDto extends OrderPartyDto {
   email!: string;
 }
 
+/**
+ * Shipping address copied into the order at checkout.
+ */
 export class ShippingAddressResponseDto {
   @ApiProperty() recipientName!: string;
   @ApiProperty() street!: string;
@@ -28,6 +40,9 @@ export class ShippingAddressResponseDto {
   @ApiProperty() phone!: string;
 }
 
+/**
+ * One line of an order, with the name and price at the time of purchase.
+ */
 export class OrderItemDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -48,6 +63,9 @@ export class OrderItemDto {
   subtotalInCents!: number;
 }
 
+/**
+ * User who changed the status of an order.
+ */
 export class StatusChangeAuthorDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -59,6 +77,9 @@ export class StatusChangeAuthorDto {
   role!: Role;
 }
 
+/**
+ * One entry of the order status timeline.
+ */
 export class OrderStatusChangeDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -128,6 +149,9 @@ export class OrderDetailDto extends OrderSummaryDto {
   statusHistory!: OrderStatusChangeDto[];
 }
 
+/**
+ * One page of orders (documentation class for Swagger).
+ */
 export class PaginatedOrdersDto {
   @ApiProperty({ type: [OrderSummaryDto] })
   data!: OrderSummaryDto[];

@@ -7,6 +7,9 @@ import { OrdersController } from './orders.controller';
 import { OrdersService } from './orders.service';
 import { SellerOrdersController } from './seller-orders.controller';
 
+/**
+ * Checkout, customer orders and seller order management.
+ */
 @Module({
   imports: [ProductsModule],
   controllers: [OrdersController, SellerOrdersController],

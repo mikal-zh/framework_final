@@ -1,6 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { PaginationMetaDto } from '../../common/dto/pagination-meta.dto';
 
+/**
+ * Image of a product, with its public URL.
+ */
 export class ProductImageDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -17,6 +20,9 @@ export class ProductImageDto {
   position!: number;
 }
 
+/**
+ * Category summary embedded in a product.
+ */
 export class ProductCategoryDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -28,6 +34,9 @@ export class ProductCategoryDto {
   slug!: string;
 }
 
+/**
+ * Seller summary embedded in a product.
+ */
 export class ProductSellerDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -89,6 +98,9 @@ export class ProductDto {
   images!: ProductImageDto[];
 }
 
+/**
+ * One page of products (documentation class for Swagger).
+ */
 export class PaginatedProductsDto {
   @ApiProperty({ type: [ProductDto] })
   data!: ProductDto[];

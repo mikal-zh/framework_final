@@ -2,6 +2,9 @@ import { ApiProperty } from '@nestjs/swagger';
 import { OrderStatus } from '@prisma/client';
 import { DASHBOARD_PERIODS, type DashboardPeriod } from '../period-bounds';
 
+/**
+ * Revenue and order count of the current period and of the previous one.
+ */
 export class DashboardSummaryDto {
   @ApiProperty({ enum: DASHBOARD_PERIODS })
   period!: DashboardPeriod;
@@ -25,6 +28,9 @@ export class DashboardSummaryDto {
   previousOrderCount!: number;
 }
 
+/**
+ * One point of the sales trend chart.
+ */
 export class SalesTrendPointDto {
   @ApiProperty()
   periodStart!: Date;
@@ -36,6 +42,9 @@ export class SalesTrendPointDto {
   orderCount!: number;
 }
 
+/**
+ * A product of the best-sellers ranking.
+ */
 export class TopProductDto {
   @ApiProperty({ format: 'uuid' })
   productId!: string;
@@ -53,6 +62,9 @@ export class TopProductDto {
   revenueInCents!: number;
 }
 
+/**
+ * Number of orders in one status.
+ */
 export class StatusCountDto {
   @ApiProperty({ enum: OrderStatus })
   status!: OrderStatus;

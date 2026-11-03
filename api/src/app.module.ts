@@ -21,6 +21,10 @@ import { ProductsModule } from './products/products.module';
 const AUTH_THROTTLE_WINDOW_MS = 60_000;
 const AUTH_THROTTLE_MAX_REQUESTS = 10;
 
+/**
+ * Root module: global configuration (env validation, rate limiting, events, scheduler)
+ * and every feature module of the API.
+ */
 @Module({
   imports: [
     ConfigModule.forRoot({
