@@ -404,26 +404,26 @@
 
 ### B9 — Emails
 
-- [ ] **B9.1 Module mail**
+- [x] **B9.1 Module mail**
   - `MailService` avec Nodemailer (SMTP Mailpit) et des templates Handlebars dans `src/mail/templates/` : `order-confirmation`, `new-order-seller`, `order-status-update`, `low-stock-alert` et `weekly-sales-report`.
   - Une méthode par email, chacune documentée.
   - Les prix sont formatés dans les templates.
   - Dans `nest-cli.json`, ajouter `"assets": ["mail/templates/**/*"]` et `"watchAssets": true` dans `compilerOptions`. Les templates sont chargés depuis `join(__dirname, 'templates')`.
   - Fini quand : un email de test arrive dans Mailpit, en `pnpm start:dev` **et** après `pnpm build && node dist/main`.
 
-- [ ] **B9.2 Listeners**
+- [x] **B9.2 Listeners**
   - `OrderNotificationsListener` : sur `order.placed`, il envoie la confirmation au client et la nouvelle commande au vendeur. Sur `order.status-changed`, il notifie le client pour `SHIPPED`, `DELIVERED` et `CANCELLED`.
   - `StockNotificationsListener` : sur `stock.low`, il envoie l'alerte au vendeur.
   - Les listeners sont `async`. Une erreur d'envoi est loguée et ne fait jamais échouer la requête.
   - Fini quand : un checkout fait apparaître les deux emails dans Mailpit.
 
-- [ ] **B9.3 Rapport hebdomadaire**
+- [x] **B9.3 Rapport hebdomadaire**
   - `@nestjs/schedule` : `WeeklySalesReportJob`, `@Cron('0 8 * * 1', { timeZone: 'UTC' })`.
   - Pour chaque vendeur : chiffre d'affaires et nombre de commandes de la semaine calendaire précédente, du lundi 00:00 au lundi suivant exclu, en UTC (commandes non annulées), top 3 des produits et produits en stock faible.
   - La logique se trouve dans une méthode publique `sendWeeklyReports()`, testable directement.
   - Fini quand : appeler la méthode envoie un email par vendeur dans Mailpit.
 
-- [ ] **B9.4 Tests E2E emails**
+- [x] **B9.4 Tests E2E emails**
   - Dans `create-test-app`, remplacer `MailService` par un mock (`overrideProvider`).
   - Les listeners étant asynchrones, chaque assertion sur le mock passe par `waitForMockCall` (B0.9). Pour vérifier qu'un email ne part **qu'une fois** (ou pas du tout), attendre ensuite un court délai nommé (`ASYNC_LISTENER_GRACE_MS`) avant d'asserter `toHaveBeenCalledTimes`.
   - Vérifier que le checkout appelle la confirmation client et l'alerte vendeur avec les bons destinataires ; que le passage en `SHIPPED` notifie le client ; que l'alerte de stock faible n'est envoyée qu'une fois ; et que `sendWeeklyReports()` envoie un email par vendeur avec les bons totaux.

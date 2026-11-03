@@ -1,0 +1,8 @@
+<h1 style="font-size:18px;margin:0 0 12px;">New order for {{storeName}}</h1>
+<p>{{customerName}} just placed order <strong>{{orderNumber}}</strong> for a total of <strong>{{formatPrice totalInCents}}</strong>.</p>
+<ul>
+  {{#each items}}
+  <li>{{quantity}} × {{productNameSnapshot}}</li>
+  {{/each}}
+</ul>
+<p>Open your seller dashboard to start processing it.</p>

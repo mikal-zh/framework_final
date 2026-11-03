@@ -1,0 +1,10 @@
+<h1 style="font-size:18px;margin:0 0 12px;">Thank you for your order, {{customerName}}!</h1>
+<p>Your order <strong>{{orderNumber}}</strong> from <strong>{{storeName}}</strong> has been received and is waiting for the seller.</p>
+<table width="100%" cellspacing="0" cellpadding="6" style="border-collapse:collapse;margin:16px 0;">
+  <tr style="background:#f1f5f9;text-align:left;"><th>Product</th><th>Qty</th><th style="text-align:right;">Subtotal</th></tr>
+  {{#each items}}
+  <tr style="border-bottom:1px solid #e2e8f0;"><td>{{productNameSnapshot}}</td><td>{{quantity}}</td><td style="text-align:right;">{{formatPrice subtotalInCents}}</td></tr>
+  {{/each}}
+  <tr><td colspan="2"><strong>Total</strong></td><td style="text-align:right;"><strong>{{formatPrice totalInCents}}</strong></td></tr>
+</table>
+<p><strong>Shipping to:</strong><br>{{shippingAddress.recipientName}}<br>{{shippingAddress.street}}<br>{{shippingAddress.postalCode}} {{shippingAddress.city}}</p>
