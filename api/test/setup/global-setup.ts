@@ -19,9 +19,15 @@ export default function globalSetup(): void {
       `Refusing to run E2E tests against a non-test database: ${databaseUrl || '(empty)'}`,
     );
   }
-  execSync('pnpm prisma migrate deploy', {
-    cwd: API_ROOT,
-    env: process.env,
-    stdio: 'ignore',
-  });
+  try {
+    execSync('pnpm prisma migrate deploy', {
+      cwd: API_ROOT,
+      env: process.env,
+      stdio: 'pipe',
+    });
+  } catch {
+    throw new Error(
+      'Cannot prepare the test database on localhost:5433. Is `docker compose up -d` running at the repository root?',
+    );
+  }
 }
