@@ -39,7 +39,8 @@ function createMailServiceMock(): MailServiceMock {
 /**
  * Builds the real application (same modules, same `configureApp`) on top of the test database.
  * Only the email sending is replaced by a mock, so tests never depend on an SMTP server
- * and can check which email was sent to whom.
+ * and can check which email was sent to whom. Nest logs are turned off: some tests trigger
+ * expected errors on purpose (failing SMTP server), and the assertions already check them.
  *
  * @returns The started Nest application, its Prisma client and the mail mock.
  */
@@ -52,7 +53,9 @@ export async function createTestApp(): Promise<TestContext> {
     .useValue(mailService)
     .compile();
 
-  const app = testingModule.createNestApplication<INestApplication<App>>();
+  const app = testingModule.createNestApplication<INestApplication<App>>({
+    logger: false,
+  });
   configureApp(app);
   await app.init();
 
