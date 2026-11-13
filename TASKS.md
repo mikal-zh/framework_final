@@ -575,4 +575,4 @@
 - [ ] **[HUMAN] H1** Relire `VIDEO_SCRIPT.md` et s'entraîner à expliquer chaque fichier.
 - [ ] **[HUMAN] H2** Enregistrer avec OBS, webcam visible pendant toute la vidéo.
 - [ ] **[HUMAN] H3** Uploader sur YouTube en non répertorié, puis créer `youtube.link` à la racine du dépôt, avec le lien.
-- [ ] **[HUMAN] H4** Pousser le dépôt et vérifier qu'un clone propre démarre en suivant le README.
+- [x] **[HUMAN] H4** Pousser le dépôt et vérifier qu'un clone propre démarre en suivant le README.

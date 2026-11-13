@@ -265,6 +265,6 @@ Priorité en cas de retard : on coupe dans l'ordre admin → rapport hebdomadair
 
 ## 10. Livrables
 
-- [ ] Dépôt unique : `api/` (code, tests, seed), `web/`, `docker-compose.yml`, `README.md` racine (schéma de la base, choix techniques, lancement)
+- [x] Dépôt unique : `api/` (code, tests, seed), `web/`, `docker-compose.yml`, `README.md` racine (schéma de la base, choix techniques, lancement)
 - [ ] Vidéo : démo de chacune des 10 user stories, explication du code, webcam visible tout le long
 - [ ] Fichier `youtube.link` à la racine du dépôt, avec le lien non répertorié
