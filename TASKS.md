@@ -215,15 +215,15 @@
 
 ### B7 — Finitions API
 
-- [ ] **B7.1 Parcours complet** (`test/user-flow.e2e-spec.ts`)
+- [x] **B7.1 Parcours complet** (`test/user-flow.e2e-spec.ts`)
   - Un seul `it` : register → login → créer une catégorie → créer une tâche publique dans cette catégorie → uploader une image → `GET /tasks/:id` (catégorie et pièce jointe présentes) → toggle → un autre utilisateur la voit dans `/users/:id/tasks`, mais ne peut pas la modifier (403).
   - Fini quand : le test passe.
 
-- [ ] **B7.2 Couverture**
+- [x] **B7.2 Couverture**
   - `pnpm test:cov` passe les seuils de 70 %. Si ce n'est pas le cas, ajouter les tests manquants (pas d'exclusion de fichiers en plus).
   - Fini quand : le rapport est vert.
 
-- [ ] **B7.3 Seed**
+- [x] **B7.3 Seed**
   - `prisma/seed.ts` (exécuté avec `ts-node`, déclaré dans `package.json` → `prisma.seed`). Vide les tables, puis crée :
     - Alice (`alice@todoshare.local`) et Bob (`bob@todoshare.local`), mot de passe `Password123!` ;
     - 3 catégories pour chacun (Work, Personal, Shopping) ;
