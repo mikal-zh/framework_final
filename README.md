@@ -1,356 +1,182 @@
-# ShopDesk
+# TodoShare
 
-**ShopDesk** is a multi-seller e-commerce platform with a sales dashboard, built for the *Framework Programming* final project (🔴 Advanced: E-commerce Dashboard).
+Final project for **Framework Programming** (ITS) — 🟢 Beginner-Friendly project: *Todo list*.
 
-Sellers manage a catalogue, their inventory and their orders, and follow their sales on a dashboard. Customers browse and search products, fill a cart, check out and follow their orders. Administrators manage categories and user accounts. Every important event sends an email.
+TodoShare is a todo list where each user manages their own tasks, organises them into categories, attaches files, and can share some tasks publicly with other users. Every morning, the app emails a reminder for tasks due the next day and a summary of pending tasks.
 
-| Layer | Technology |
+The main goal was **simplicity**: the simplest solution that meets each requirement, with as few libraries as possible, so that every line can be explained.
+
+## User stories
+
+1. **Create a task** — title, description, priority (low / medium / high), due date, category, and file attachments (JPEG, PNG, PDF).
+2. **View my tasks** — paginated list and task details.
+3. **Search and filter** — search by title; filter by priority, category, status and due date range.
+4. **Mark as complete / incomplete** — one click toggle.
+5. **Edit or delete my tasks.**
+6. **Organise into categories** — create, rename, delete my categories and assign tasks to them.
+7. **View other users' todo lists** — search users and read their public tasks (read-only).
+8. **Email reminders** — one day before the due date, plus a daily summary of pending tasks.
+
+## Stack
+
+| Part | Technologies |
 |---|---|
-| API | NestJS 11, Prisma 6, PostgreSQL 17, Passport JWT, class-validator, Multer, @nestjs/event-emitter, @nestjs/schedule, Nodemailer + Handlebars, Swagger |
-| Web | React 19, Vite, TypeScript, React Router 7, TanStack Query 5, React Hook Form + Zod, Recharts, Tailwind CSS 4 |
-| Tests | Jest, Supertest, @nestjs/testing (E2E on a real PostgreSQL database) |
-| Infra | Docker Compose: PostgreSQL (dev), PostgreSQL (tests), Mailpit (fake SMTP server with a web inbox) |
+| API | NestJS 11, Prisma 6, PostgreSQL, `@nestjs/jwt`, bcrypt, class-validator, Multer, `@nestjs/schedule`, Nodemailer |
+| Web | React 19, Vite, React Router, `fetch` |
+| Tests | Jest, Supertest, `@nestjs/testing` |
+| Local infra | Docker Compose: PostgreSQL (dev), PostgreSQL (tests), Mailpit (fake SMTP server with a web inbox) |
 
----
-
-## Table of contents
-
-1. [Quick start](#1-quick-start)
-2. [Demo accounts](#2-demo-accounts)
-3. [Repository structure](#3-repository-structure)
-4. [User stories](#4-user-stories)
-5. [Architecture of the API](#5-architecture-of-the-api)
-6. [Database schema](#6-database-schema)
-7. [Design decisions](#7-design-decisions)
-8. [Order state machine](#8-order-state-machine)
-9. [API endpoints](#9-api-endpoints)
-10. [Security](#10-security)
-11. [Tests and coverage](#11-tests-and-coverage)
-12. [Web application](#12-web-application)
-13. [Coding conventions](#13-coding-conventions)
-
----
-
-## 1. Quick start
-
-Requirements: Node.js 22+, pnpm 10+, Docker.
-
-```bash
-# 1. Infrastructure: PostgreSQL (5432), test PostgreSQL (5433), Mailpit (SMTP 1025, inbox http://localhost:8025)
-docker compose up -d
-
-# 2. API (http://localhost:3000/api, Swagger on http://localhost:3000/api/docs)
-cd api
-cp .env.example .env            # values work as-is for local development
-cp .env.test.example .env.test  # test database (port 5433) and test settings
-pnpm install
-pnpm prisma migrate dev         # creates the tables
-pnpm prisma db seed             # demo users, 20 products, 60 orders
-pnpm start:dev
-
-# 3. Web (http://localhost:5173), in another terminal
-cd web
-cp .env.example .env
-pnpm install
-pnpm dev
-```
-
-Emails sent by the application are visible in the Mailpit inbox: <http://localhost:8025>.
-
-## 2. Demo accounts
-
-All demo accounts use the password **`Password123!`**.
-
-| Role | Email | Notes |
-|---|---|---|
-| Admin | `admin@shopdesk.local` | Manages categories and users |
-| Seller | `seller.tech@shopdesk.local` | Store **TechHub** (electronics, books) |
-| Seller | `seller.style@shopdesk.local` | Store **Style Corner** (fashion, food, home) |
-| Customer | `alice@shopdesk.local` | Has order history |
-| Customer | `bob@shopdesk.local` | Has order history |
-
-The seed is deterministic: the same 60 orders over the last 60 days are created on every run, so the dashboard always has data.
-
-## 3. Repository structure
-
-```
-final_project/
-├── docker-compose.yml          PostgreSQL (dev + test) and Mailpit
-├── PLAN.md / TASKS.md          Project plan and implementation checklist
-├── api/                        NestJS API
-│   ├── prisma/
-│   │   ├── schema.prisma       Data model (single source of truth for the database)
-│   │   ├── migrations/         SQL migrations generated by Prisma
-│   │   ├── seed.ts             Demo users, categories, products
-│   │   └── seed-orders.ts      60 deterministic demo orders
-│   ├── src/
-│   │   ├── main.ts             Starts the server, serves uploaded images
-│   │   ├── app.setup.ts        Shared config: /api prefix, validation, Helmet, CORS, Swagger
-│   │   ├── app.module.ts       Root module
-│   │   ├── config/             Environment variables validation
-│   │   ├── common/             Constants, decorators, pagination, date helpers, Prisma error filter
-│   │   ├── prisma/             PrismaService (database client)
-│   │   ├── auth/               Register, login, refresh, logout, JWT strategy, guards
-│   │   ├── users/              Public user representation
-│   │   ├── categories/         Category CRUD (admin)
-│   │   ├── products/           Catalogue, seller CRUD, SKU, images/, inventory/, low stock alerts
-│   │   ├── cart/               Customer cart
-│   │   ├── orders/             Checkout, order history, seller orders, state machine
-│   │   ├── dashboard/          Sales figures, period bounds, sales trend (raw SQL)
-│   │   ├── events/             Domain events emitted by the services
-│   │   ├── notifications/      Event listeners + weekly report job (send the emails)
-│   │   ├── mail/               MailService + Handlebars templates
-│   │   └── admin/              User moderation
-│   └── test/                   One E2E spec per feature + utils/ + fixtures/
-└── web/                        React app (see section 12)
-```
-
-Each feature folder follows the same layout: `*.module.ts` (wiring), `*.controller.ts` (HTTP: routes, status codes, Swagger), `*.service.ts` (business logic), `dto/` (validated input and documented output).
-
-## 4. User stories
-
-| # | User story | Where |
-|---|---|---|
-| 1 | Seller manages products: name, description, price, category, stock, **multiple images**, **auto-generated SKU** | `products/`, `products/images/` |
-| 2 | Customer browses and searches products: pagination, search in name/description, filters (category, price range, availability), sort (price, newest, popularity) | `GET /products` |
-| 3 | Customer adds products to the cart, updates quantities, removes items, sees the total | `cart/` |
-| 4 | Customer places orders: checkout from cart, shipping address, confirmation with order number | `orders/checkout.service.ts` |
-| 5 | Seller manages orders: list, detail (customer, products, quantities, total), status updates | `orders/seller-orders.controller.ts` |
-| 6 | Customer views order history with pagination and filters (status, date range) | `GET /orders` |
-| 7 | Seller dashboard: revenue and order count (day / week / month), sales trend chart, top products, low stock alerts, status breakdown | `dashboard/` |
-| 8 | Seller manages inventory: update stock, mark out of stock, alert below 10 units | `products/inventory/` |
-| 9 | Sellers edit/delete their products, customers cancel pending orders | `PATCH/DELETE /products/:id`, `PATCH /orders/:id/cancel` |
-| 10 | Emails: order confirmation, status updates, new order alert, low stock warning, weekly sales report | `notifications/`, `mail/` |
-
-Extra: an **admin** role manages categories and can suspend accounts (a suspended seller's products disappear from the catalogue).
-
-## 5. Architecture of the API
-
-```mermaid
-flowchart LR
-  Client -->|HTTP + JWT| Guards[JwtAuthGuard → RolesGuard]
-  Guards --> Controllers
-  Controllers -->|validated DTOs| Services
-  Services -->|Prisma| PostgreSQL[(PostgreSQL)]
-  Services -->|emit after commit| Events{{EventEmitter}}
-  Events --> Listeners[notifications/ listeners]
-  Scheduler[Weekly cron] --> Listeners
-  Listeners --> MailService --> Mailpit[(SMTP / Mailpit)]
-```
-
-- **Controllers** only deal with HTTP (routes, status codes, Swagger). **Services** hold the business rules.
-- **Two global guards** protect every route: `JwtAuthGuard` (401 without a valid token, unless the route is `@Public()`), then `RolesGuard` (403 when `@Roles(...)` does not match). Ownership is checked in the services.
-- **Domain events** decouple business modules from emails: `orders` and `products` emit `order.placed`, `order.status-changed`, `stock.low`; only `notifications` knows about `MailService`. Events are emitted **after** the database transaction commits, so no email is ever sent for a rolled-back change.
-
-## 6. Database schema
+## Database schema
 
 ```mermaid
 erDiagram
-  User ||--o{ RefreshToken : "has sessions"
-  User ||--o{ Product : "sells"
-  User ||--o| Cart : "owns"
-  User ||--o{ Order : "places (customer)"
-  User ||--o{ Order : "receives (seller)"
-  Category ||--o{ Product : "groups"
-  Product ||--o{ ProductImage : "has"
-  Product ||--o{ CartItem : "in"
-  Product ||--o{ OrderItem : "sold as"
-  Cart ||--o{ CartItem : "contains"
-  Order ||--|{ OrderItem : "contains"
-  Order ||--|{ OrderStatusHistory : "timeline"
+  User ||--o{ Category : owns
+  User ||--o{ Task : owns
+  Category |o--o{ Task : groups
+  Task ||--o{ Attachment : has
 
-  User { uuid id string email string passwordHash string fullName Role role string storeName int productSequence bool isSuspended }
-  RefreshToken { uuid id string tokenHash datetime expiresAt datetime revokedAt }
-  Category { uuid id string name string slug }
-  Product { uuid id string sku string name int priceInCents int stockQuantity int soldCount bool isArchived datetime lowStockAlertSentAt }
-  ProductImage { uuid id string storedFilename string mimeType int sizeInBytes int position }
-  Cart { uuid id uuid customerId }
-  CartItem { uuid id int quantity }
-  Order { uuid id string orderNumber OrderStatus status int totalInCents string shippingCity uuid checkoutReference }
-  OrderItem { uuid id string productNameSnapshot int unitPriceInCents int quantity int subtotalInCents }
-  OrderStatusHistory { uuid id OrderStatus fromStatus OrderStatus toStatus datetime changedAt }
-  DailyOrderCounter { date date int lastSequence }
+  User {
+    uuid id PK
+    string email UK
+    string passwordHash
+    string name
+    datetime createdAt
+  }
+  Category {
+    uuid id PK
+    string name "unique per user"
+    uuid userId FK
+    datetime createdAt
+  }
+  Task {
+    uuid id PK
+    string title
+    string description "optional"
+    enum priority "LOW | MEDIUM | HIGH"
+    datetime dueDate "optional, midnight UTC"
+    boolean isCompleted
+    boolean isPublic
+    uuid userId FK
+    uuid categoryId FK "optional"
+    datetime createdAt
+    datetime updatedAt
+  }
+  Attachment {
+    uuid id PK
+    string storedName
+    string originalName
+    string mimeType
+    int size
+    uuid taskId FK
+    datetime createdAt
+  }
 ```
 
-The full schema with constraints and indexes is in [`api/prisma/schema.prisma`](api/prisma/schema.prisma).
+- Deleting a user deletes their categories and tasks (cascade).
+- Deleting a category keeps its tasks; their `categoryId` becomes `null` (`SetNull`).
+- Deleting a task deletes its attachments, both the rows and the files on disk.
 
-## 7. Design decisions
+## API
 
-| Decision | Why |
+All routes are prefixed with `/api`. Every route needs `Authorization: Bearer <accessToken>`, except register, login and refresh.
+
+| Method | Route | Description |
+|---|---|---|
+| POST | `/auth/register` | Create an account |
+| POST | `/auth/login` | Get an access token (15 min) and a refresh token (7 days) |
+| POST | `/auth/refresh` | Exchange a refresh token for a new pair of tokens |
+| GET | `/auth/me` | Current user |
+| GET | `/categories` | My categories, with their number of tasks |
+| POST / PATCH / DELETE | `/categories`, `/categories/:id` | Create, rename, delete a category |
+| GET | `/tasks?search=&priority=&categoryId=&status=todo\|done&dueFrom=&dueTo=&page=&limit=` | My tasks, filtered and paginated |
+| GET | `/tasks/:id` | One task: mine, or another user's public task |
+| POST | `/tasks` | Create a task |
+| PATCH | `/tasks/:id` | Edit a task |
+| PATCH | `/tasks/:id/toggle` | Mark as done / not done |
+| DELETE | `/tasks/:id` | Delete a task and its files |
+| POST | `/tasks/:id/attachments` | Upload one file (multipart field `file`) |
+| DELETE | `/tasks/:id/attachments/:attachmentId` | Remove an attachment |
+| GET | `/users?search=&page=` | Other users, with their number of public tasks |
+| GET | `/users/:id` | A user's name |
+| GET | `/users/:id/tasks?page=` | A user's public tasks |
+| POST | `/reminders/send-now` | Send my reminder and summary emails now (demo) |
+
+Lists always return `{ data, meta: { page, limit, total, totalPages } }`.
+
+### Access rules
+
+| Situation | Status |
 |---|---|
-| **One order per seller** at checkout, linked by a shared `checkoutReference` | Each seller manages the status of their own order without interfering with the other sellers of the same cart. |
-| **Atomic stock reservation**: `UPDATE ... SET stock = stock - n WHERE stock >= n` inside one transaction | Two customers can never both buy the last unit. If any line fails, the whole checkout is rolled back (tested with simultaneous requests). |
-| **Lines locked in `productId` order** | Two checkouts touching the same products lock rows in the same order, so PostgreSQL cannot deadlock (tested). |
-| **Price and name snapshot** in `OrderItem` | Changing a product later never changes past orders. |
-| **Money as integer cents** (`priceInCents`) | No floating point rounding errors. |
-| **Archive instead of delete** for products that were ordered | The order history keeps a valid reference. Never-ordered products are really deleted (files included). |
-| **SKU** `ELE-7F3A-00042` from an atomic per-seller counter | Unique without retries, never reused after a deletion. |
-| **Order number** `ORD-20261103-000042` from a per-day counter row (`upsert` + `increment`) | PostgreSQL locks the counter row, so simultaneous checkouts get distinct numbers. |
-| **Low stock alert sent once** (`lowStockAlertSentAt`) | Reset when the stock goes back above 10, so the next drop alerts again. |
-| **Opaque refresh token** stored as SHA-256 and **rotated** on every use | A database leak reveals no usable token; reusing an old token revokes every session of the user (theft detection). bcrypt is only used for passwords: it ignores everything after 72 bytes. |
-| **Access token in memory, refresh token in an httpOnly cookie** | JavaScript (and therefore an XSS payload) can never read the refresh token. |
-| **Dates in UTC everywhere**; date filters take `YYYY-MM-DD` with `to` included | Same results whatever the server or browser time zone. |
-| **Calendar dashboard periods** (today, this week from Monday, this month) compared with the previous complete period | Matches how sellers think about their sales; computed by a pure, tested function. |
-| **Revenue** = non-cancelled orders (PENDING included) | A cancelled order never produced money. |
+| Missing, invalid or expired access token | 401 |
+| Invalid body or query (unknown field, wrong type, weak password…) | 400 |
+| Edit, toggle or delete someone else's task; read their private task | 403 |
+| Resource not found (or another user's category) | 404 |
+| Email or category name already used | 409 |
+| Uploaded file bigger than 2 MB | 413 |
 
-## 8. Order state machine
+## Getting started
 
-```mermaid
-stateDiagram-v2
-  [*] --> PENDING : checkout
-  PENDING --> PROCESSING : seller
-  PROCESSING --> SHIPPED : seller
-  SHIPPED --> DELIVERED : seller
-  PENDING --> CANCELLED : customer or seller
-  PROCESSING --> CANCELLED : seller
-  DELIVERED --> [*]
-  CANCELLED --> [*]
+Requirements: Node.js 22+, pnpm, Docker.
+
+```bash
+# 1. Databases and mail server
+docker compose up -d
+
+# 2. API (http://localhost:3000/api)
+cd api
+pnpm install
+cp .env.example .env          # then change the two JWT secrets
+pnpm prisma migrate dev
+pnpm prisma db seed           # Alice and Bob, password Password123!
+pnpm start:dev
+
+# 3. Web (http://localhost:5173)
+cd ../web
+pnpm install
+cp .env.example .env
+pnpm dev
 ```
 
-Any other transition returns **409 Conflict**. Cancelling restores the stock and the popularity counter in the same transaction. Every change is recorded in `OrderStatusHistory` (who, when, from, to). The table lives in [`api/src/orders/order-status-transitions.ts`](api/src/orders/order-status-transitions.ts).
+- Mailpit inbox: <http://localhost:8025>
+- Demo accounts: `alice@todoshare.local` and `bob@todoshare.local`, password `Password123!`
 
-## 9. API endpoints
+## Tests
 
-All routes are prefixed with `/api`. Interactive documentation: <http://localhost:3000/api/docs>.
-
-| Method | Route | Access | Description |
-|---|---|---|---|
-| POST | `/auth/register` | public | Create a customer or seller account |
-| POST | `/auth/login` | public | Returns an access token, sets the refresh cookie |
-| POST | `/auth/refresh` | cookie | Rotates the refresh token, returns a new access token |
-| POST | `/auth/logout` | cookie | Revokes the refresh token |
-| GET | `/auth/me` | logged in | Current user |
-| GET | `/categories` | public | List categories |
-| POST / PATCH / DELETE | `/categories[/:id]` | admin | Manage categories (409 if still used) |
-| GET | `/products` | public | Search, filters, sort, pagination |
-| GET | `/products/:id` | public | Product detail with images |
-| POST / PATCH / DELETE | `/products[/:id]` | seller (owner) | Manage products (delete archives ordered products) |
-| POST | `/products/:id/images` | seller (owner) | Upload up to 5 images (JPEG/PNG/WEBP, 2 MB) |
-| PATCH | `/products/:id/images/order` | seller (owner) | Reorder images (first = cover) |
-| DELETE | `/products/:id/images/:imageId` | seller (owner) | Delete an image |
-| GET | `/seller/inventory` | seller | Stock list, `lowStockOnly` filter |
-| PATCH | `/products/:id/stock` | seller (owner) | Set the stock |
-| PATCH | `/products/:id/out-of-stock` | seller (owner) | Set the stock to 0 |
-| GET / DELETE | `/cart` | customer | Read / empty the cart |
-| POST | `/cart/items` | customer | Add a product |
-| PATCH / DELETE | `/cart/items/:id` | customer | Change quantity / remove a line |
-| POST | `/orders/checkout` | customer | Place the orders |
-| GET | `/orders` | customer | Order history (status, date range, pagination) |
-| GET | `/orders/:id` | customer | Order detail with status timeline |
-| PATCH | `/orders/:id/cancel` | customer | Cancel a pending order |
-| GET | `/seller/orders` | seller | Received orders (search, status, date range) |
-| GET | `/seller/orders/:id` | seller | Order detail with customer |
-| PATCH | `/seller/orders/:id/status` | seller | Change the status (state machine) |
-| GET | `/seller/dashboard/summary` | seller | Revenue and orders: day / week / month vs previous |
-| GET | `/seller/dashboard/sales-trend` | seller | Revenue per day / week / month |
-| GET | `/seller/dashboard/top-products` | seller | Best sellers |
-| GET | `/seller/dashboard/status-breakdown` | seller | Orders per status |
-| GET | `/seller/dashboard/low-stock` | seller | Inventory alerts |
-| GET | `/admin/users` | admin | Users (search, role, pagination) |
-| PATCH | `/admin/users/:id/suspend` | admin | Suspend or reactivate an account |
-
-Paginated responses always have the shape `{ data: [...], meta: { page, limit, totalItems, totalPages } }`.
-
-## 10. Security
-
-- Passwords hashed with **bcrypt**; refresh tokens hashed with **SHA-256**; neither is ever returned by the API.
-- **401** without a valid token, **403** for a wrong role or for another seller's product, **404** for another user's private resource (order, cart line) so its existence is not revealed.
-- A **suspended** account loses access immediately (the JWT strategy reloads the user on every request).
-- **Validation and sanitisation**: global `ValidationPipe` with `whitelist` + `forbidNonWhitelisted` (unknown fields are rejected), trimmed strings, lower-cased emails, strict enums and UUIDs.
-- **SQL injection**: Prisma parameterises every query; the only raw query (sales trend) uses bound parameters and a whitelisted granularity (tested with an injection attempt).
-- **XSS**: React escapes everything it renders; Handlebars escapes email content (tested).
-- **Uploads**: kept in memory, MIME type **and magic bytes** checked (a `.txt` renamed `.png` is rejected), size limited (413), stored under random UUID names.
-- **Helmet** security headers, **CORS** restricted to the web origin with credentials, **rate limiting** on login and register.
-
-## 11. Tests and coverage
+The tests are end-to-end: they start the real NestJS application with the same setup as `main.ts`, send HTTP requests with Supertest, and use a separate PostgreSQL database (port 5433, settings in `api/.env.test`). The mail service is mocked.
 
 ```bash
 cd api
-pnpm test:e2e     # all E2E suites
-pnpm test:cov     # same, with coverage report in api/coverage/ (fails under 80% lines / 70% branches)
+cp .env.test.example .env.test
+pnpm test:e2e
+pnpm test:cov                 # fails below 70 % coverage
 ```
 
-Docker Compose must be running: tests use the dedicated PostgreSQL on port 5433 and the Mailpit container.
+Current result: **83 tests in 8 suites**, coverage **99 % lines, 81 % branches, 97 % functions**.
 
-| Suite | Covers |
+| File | What it covers |
 |---|---|
-| `auth` | Registration validation, login, suspended account, refresh rotation and reuse detection, logout |
-| `categories` | Admin-only CRUD, duplicates, deleting a used category |
-| `products` | CRUD, SKU generation, ownership (403), archive vs delete, every filter, sort, pagination |
-| `product-images` | JPEG/PNG/WEBP upload, fake image (400), size limit (413), max 5 images, delete, reorder |
-| `inventory` | Stock updates, out of stock, low stock event sent once |
-| `cart` | Add, merge quantities, stock limits, other customer's lines (404) |
-| `orders` | Checkout, multi-seller split, insufficient stock rollback, **concurrent purchase of the last unit**, **deadlock-free locking**, price snapshot, history filters, cancellation |
-| `seller-orders` | Full status lifecycle, invalid transitions (409), seller isolation |
-| `notifications` | Every email sent to the right recipient, email failure does not break checkout, weekly report |
-| `mail` | Real SMTP delivery to Mailpit, template rendering, HTML escaping |
-| `dashboard` | Period bounds, summary, trend with empty periods, top products, status breakdown, isolation between sellers |
-| `admin` | Listing, suspension effects (login, refresh, token, catalogue, cart, checkout) |
-| `purchase-flow` | Register seller → product + image → register customer → search → cart → checkout → ship → history → dashboard |
+| `auth.e2e-spec.ts` | Register validation, login, `/auth/me`, refresh tokens |
+| `categories.e2e-spec.ts` | Category CRUD, duplicates, other users' categories |
+| `tasks.e2e-spec.ts` | Task CRUD, owner checks (403), search, filters, pagination |
+| `attachments.e2e-spec.ts` | Upload 201 / 400 / 401 / 403 / 404 / 413, file served, deletion |
+| `users.e2e-spec.ts` | User search, public tasks only, no email leaked |
+| `reminders.e2e-spec.ts` | Due-tomorrow reminders, daily summaries, `send-now` |
+| `user-flow.e2e-spec.ts` | Register → login → category → task → upload → read → toggle → shared read-only |
 
-Each suite follows the same lifecycle: `beforeAll` builds the real application with `configureApp` (same pipes, filters and middlewares as production), `beforeEach` empties the database and creates fresh users and tokens, `afterAll` cleans up and closes the application. Tests follow the Arrange / Act / Assert pattern.
+## Simplicity choices and their limits
 
-**Latest coverage** (`pnpm test:cov`, 183 tests):
+| Choice | Why | Limit / next step |
+|---|---|---|
+| Refresh token is a JWT, stored in `localStorage` | No database table, very little code | It cannot be revoked before it expires; an httpOnly cookie plus a token table would be safer |
+| One user type, no roles | The project does not need several user types | — |
+| `AuthGuard` written by hand, no Passport | One short class to read and explain | — |
+| File type checked with the MIME type sent by the browser | Simple Multer `fileFilter` | A renamed file could pass; checking the file's first bytes would be stricter |
+| Emails as plain text built with template strings | No template engine | No HTML formatting |
+| Files stored on the local disk | Required by the project | Not suitable for several servers |
 
-| Statements | Branches | Functions | Lines |
-|---|---|---|---|
-| 98.4 % | 79.7 % | 97.7 % | 98.3 % |
+## Project files
 
-## 12. Web application
-
-### Structure
-
-```
-web/src/
-├── main.tsx                 Providers: TanStack Query, AuthProvider, router, toasts
-├── router.tsx               Every route, with the roles allowed (ProtectedRoute)
-├── api/                     One file per API area: typed functions around Axios
-│   ├── http-client.ts       Axios instance + token interceptors (see below)
-│   ├── types.ts             Response types, aligned with the API DTOs
-│   └── query-keys.ts        Every TanStack Query cache key
-├── auth/                    AuthContext + AuthProvider (session restore on load)
-├── hooks/                   useAuth, useCart, useCategories, useDebouncedValue
-├── lib/                     Pure helpers: price/date formatting, API errors, order status rules, token store
-├── components/
-│   ├── ui/                  Button, form fields, cards, badges, pagination, loading/empty/error states
-│   ├── layout/              App layout, role-based navigation bar, cart badge
-│   ├── products/ orders/    Reusable product and order pieces (cards, tables, timeline, filters)
-│   └── routing/             ProtectedRoute
-└── pages/                   One folder per audience: catalog/, cart/, orders/, seller/, admin/, auth/
-```
-
-### Pages
-
-| Audience | Pages |
-|---|---|
-| Everyone | Catalogue with search, filters, sort and pagination (filters live in the URL, so a filtered page can be shared), product detail with image gallery, login, register |
-| Customer | Cart, checkout, order confirmation, order history with filters, order detail with status timeline and cancellation |
-| Seller | Sales dashboard (KPIs, revenue trend, top products, status breakdown, low stock alerts), product list, product form with image upload, inventory, received orders and status updates |
-| Admin | Categories, users (search, role filter, suspend / reactivate) |
-
-### How tokens are handled
-
-- The **access token** (15 min) is kept **in memory only** (`lib/token-store.ts`), never in `localStorage`: a malicious script injected in the page cannot read it from storage.
-- The **refresh token** lives in an **httpOnly cookie** restricted to `/api/auth`: JavaScript can never read it, the browser sends it automatically.
-- On page load, `AuthProvider` silently calls `/auth/refresh` to restore the session.
-- When a request returns 401, the Axios interceptor refreshes the access token **once** and replays the request. Concurrent refreshes share the same promise: the API rotates refresh tokens and treats a reused token as theft, so two parallel refreshes (for example React StrictMode running effects twice) would otherwise log the user out.
-
-### Running
-
-```bash
-cd web
-cp .env.example .env     # VITE_API_URL=http://localhost:3000/api
-pnpm install
-pnpm dev                 # http://localhost:5173
-pnpm lint && pnpm build  # checks and production build
-```
-
-| Variable | Meaning |
-|---|---|
-| `VITE_API_URL` | Base URL of the API, including the `/api` prefix |
-
-## 13. Coding conventions
-
-- No comment inside function bodies: every explanation lives in the **TSDoc docstring** above the function (enforced by `eslint-plugin-jsdoc` on business code).
-- Explicit names: no single-letter or abbreviated identifiers (enforced by the ESLint `id-length` rule), booleans prefixed with `is` / `has` / `should`, constants in `UPPER_SNAKE_CASE`, no magic numbers.
-- TypeScript `strict`, no `any`. Code, messages and documentation in English.
+- `PLAN.md` — project plan (in French)
+- `TASKS.md` — implementation checklist (in French)
+- `VIDEO_SCRIPT.md`, `presentation/` — video plan, slides and script
+- `youtube.link` — link to the unlisted presentation video

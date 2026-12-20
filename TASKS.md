@@ -291,7 +291,7 @@
 
 ## Fin — Documentation et livrables
 
-- [ ] **D1 README**
+- [x] **D1 README**
   - Réécrire `README.md` en anglais :
     - idée du projet et les 8 user stories ;
     - stack ;
@@ -302,7 +302,7 @@
     - choix de simplicité et leurs limites (refresh token dans `localStorage`, pas de révocation).
   - Fini quand : un lecteur peut lancer le projet en suivant le README.
 
-- [ ] **D2 Mettre les slides à jour**
+- [x] **D2 Mettre les slides à jour**
   - Dans `presentation/slides.html`, slide « Tests » : remplacer les `—` par les vrais chiffres de `pnpm test:cov` (nombre de tests, nombre de suites, % de lignes, % de branches).
   - Fini quand : les chiffres sont à jour.
 

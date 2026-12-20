@@ -189,6 +189,6 @@ Scénarios du sujet couverts : upload avec auth (201), sans auth (401), mauvais 
 
 ## 10. Livrables
 
-- [ ] Dépôt : `api/`, `web/`, `docker-compose.yml`, `README.md` (idée, fonctionnalités, schéma de la base, lancement)
+- [x] Dépôt : `api/`, `web/`, `docker-compose.yml`, `README.md` (idée, fonctionnalités, schéma de la base, lancement)
 - [ ] Vidéo : démo des 8 user stories, explication du code, webcam visible tout le long
 - [ ] Fichier `youtube.link` à la racine, avec le lien non répertorié
