@@ -25,6 +25,8 @@
 - **`UPLOAD_DIR` dans un décorateur** : `@UseInterceptors(FileInterceptor(...))` est évalué à l'import, avant le chargement de `.env`. Lire `process.env.UPLOAD_DIR` **dans** la fonction `destination`, pas en dehors.
 - **Booléens en query string** : `"false"` est une chaîne non vide. Si un filtre booléen est ajouté, utiliser `@Transform(({ value }) => value === 'true')`.
 - **Prisma 6** : installer `prisma@6` et `@prisma/client@6`, pas la version 7.
+- **Paquets `@nestjs/*` en v12** (`config`, `jwt`, `schedule`, `mapped-types`) : ils sont ESM-only et visent NestJS 12, ce qui casse Jest. Rester sur `@nestjs/config@4`, `@nestjs/jwt@11`, `@nestjs/schedule@6` et `@nestjs/mapped-types@2`.
+- **pnpm bloque les scripts de build** (`bcrypt`, `prisma`) : ils sont autorisés dans `api/pnpm-workspace.yaml` (`allowBuilds`).
 
 ---
 
@@ -44,29 +46,29 @@
 
 ### B0 — Socle
 
-- [ ] **B0.1 Projet NestJS**
+- [x] **B0.1 Projet NestJS**
   - `pnpm dlx @nestjs/cli new api --package-manager pnpm --strict --skip-git`.
   - Supprimer `app.controller.ts`, `app.service.ts`, leurs specs et `test/app.e2e-spec.ts`.
   - Fini quand : `pnpm start:dev` démarre.
 
-- [ ] **B0.2 Configuration**
+- [x] **B0.2 Configuration**
   - Installer `@nestjs/config`. `ConfigModule.forRoot({ isGlobal: true })` dans `AppModule`. Pas de schéma de validation.
   - Créer `.env.example`, `.env` et `.env.test` avec : `PORT=3000`, `DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_TTL=15m`, `JWT_REFRESH_TTL=7d`, `CORS_ORIGIN=http://localhost:5173`, `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `MAIL_FROM="TodoShare <no-reply@todoshare.local>"`, `UPLOAD_DIR` (`uploads`, ou `uploads-test` dans `.env.test`). `.env.test` pointe sur la base du port 5433.
   - Fini quand : les trois fichiers existent et `.env.example` est commité.
 
-- [ ] **B0.3 Prisma**
+- [x] **B0.3 Prisma**
   - Installer `prisma@6` et `@prisma/client@6`, puis `pnpm prisma init`.
   - Écrire `prisma/schema.prisma` exactement comme `PLAN.md` § 4 : enum `Priority`, modèles `User`, `Category`, `Task`, `Attachment`, IDs `@default(uuid())`, `@@unique([userId, name])` sur `Category`, `onDelete` (`Cascade` et `SetNull`).
   - `src/prisma/prisma.service.ts` (`extends PrismaClient implements OnModuleInit`, avec `$connect` dans `onModuleInit`) et `src/prisma/prisma.module.ts` marqué `@Global()`.
   - `pnpm prisma migrate dev --name init`.
   - Fini quand : la migration est appliquée.
 
-- [ ] **B0.4 Configuration partagée**
+- [x] **B0.4 Configuration partagée**
   - `src/app.setup.ts` exporte `configureApp(app: NestExpressApplication)` : préfixe `api`, `ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true })`, `enableCors({ origin: process.env.CORS_ORIGIN })`, création du dossier d'upload (`mkdirSync`, `recursive: true`) et `useStaticAssets(uploadDir, { prefix: '/uploads' })`.
   - `main.ts` : `NestFactory.create<NestExpressApplication>(AppModule)`, puis `configureApp(app)` et `listen(process.env.PORT ?? 3000)`.
   - Fini quand : l'API démarre et `/api/xxx` répond 404 en JSON.
 
-- [ ] **B0.5 Petits utilitaires communs**
+- [x] **B0.5 Petits utilitaires communs**
   - `src/constants.ts` : `BCRYPT_SALT_ROUNDS = 10`, `DEFAULT_PAGE_SIZE = 10`, `MAX_PAGE_SIZE = 50`, `MAX_FILE_SIZE_BYTES = 2 * 1024 * 1024`, `ALLOWED_FILE_TYPES = ['image/jpeg', 'image/png', 'application/pdf']`.
   - `src/common/pagination.dto.ts` : `PaginationQueryDto` avec `page` (`@Type(() => Number)`, `@IsInt`, `@Min(1)`, défaut 1) et `limit` (défaut `DEFAULT_PAGE_SIZE`, `@Max(MAX_PAGE_SIZE)`).
   - `src/common/paginate.ts` : `toPage(data, total, page, limit)` renvoie `{ data, meta: { page, limit, total, totalPages } }`.
@@ -74,7 +76,7 @@
   - Installer `class-validator` et `class-transformer`.
   - Fini quand : les fichiers existent.
 
-- [ ] **B0.6 Infrastructure de tests**
+- [x] **B0.6 Infrastructure de tests**
   - Installer `dotenv` (dev). `test/jest-e2e.json` : `rootDir: ".."`, `testRegex: ".e2e-spec.ts$"`, `globalSetup: "<rootDir>/test/global-setup.ts"`, `setupFiles: ["<rootDir>/test/load-env.ts"]`, `collectCoverageFrom: ["src/**/*.ts", "!src/main.ts", "!src/**/*.module.ts", "!src/**/*.dto.ts"]`, `coverageThreshold.global` à 70 pour `lines`, `branches`, `functions` et `statements`.
   - `test/load-env.ts` : `config({ path: '.env.test', override: true })`.
   - `test/global-setup.ts` : charge `.env.test` lui-même, puis lance `prisma migrate deploy` avec `execSync` (si `.env.test` n'est pas chargé, la commande vise la base de dev).
