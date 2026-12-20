@@ -236,13 +236,13 @@
 
 ### F0 — Mise en place
 
-- [ ] **F0.1 Projet Vite**
+- [x] **F0.1 Projet Vite**
   - `pnpm create vite web --template react-ts`, puis installer `react-router-dom`.
   - Supprimer le contenu de démo (logos, `App.css`). Un seul `src/index.css`, avec des styles simples (largeur max, formulaires, tableau, boutons, badges de priorité).
   - `.env` : `VITE_API_URL=http://localhost:3000`.
   - Fini quand : `pnpm dev` affiche une page vide.
 
-- [ ] **F0.2 Client API et types**
+- [x] **F0.2 Client API et types**
   - `src/types.ts` : `User`, `Category`, `Task`, `Attachment`, `Page<T>`, `Priority`.
   - `src/api.ts` :
     - `getTokens` / `saveTokens` / `clearTokens` (dans `localStorage`) ;
@@ -250,7 +250,7 @@
     - `API_URL` exporté pour construire les URL des fichiers.
   - Fini quand : le fichier compile.
 
-- [ ] **F0.3 Auth et routes**
+- [x] **F0.3 Auth et routes**
   - `src/auth.tsx` : `AuthProvider` (au démarrage, appelle `/auth/me` s'il y a un token), `useAuth()`, `RequireAuth`.
   - `src/App.tsx` : routes de `PLAN.md` § 7, toutes dans `RequireAuth` sauf `/login` et `/register` ; `/` redirige vers `/tasks`.
   - `src/components/Layout.tsx` : barre de navigation (My tasks, Categories, Users, nom de l'utilisateur, Logout).
@@ -258,31 +258,31 @@
 
 ### F1 — Pages
 
-- [ ] **F1.1 Login et Register**
+- [x] **F1.1 Login et Register**
   - Formulaires contrôlés (`useState`). Champs `required` et `type="email"` côté navigateur ; l'erreur renvoyée par l'API (mot de passe faible, email pris) est affichée sous le formulaire. Après connexion → `/tasks`.
   - Fini quand : on peut créer un compte, se connecter et se déconnecter.
 
-- [ ] **F1.2 Liste des tâches**
+- [x] **F1.2 Liste des tâches**
   - `src/pages/TasksPage.tsx` : les filtres (search, priority, category, status, dueFrom, dueTo, page) sont lus et écrits avec `useSearchParams`, et un `useEffect` recharge la liste quand ils changent.
   - Tableau : case à cocher (toggle), titre (lien vers le détail), badge de priorité, catégorie, échéance (en rouge si elle est dépassée et que la tâche n'est pas terminée), icône 🌐 si publique, boutons Edit et Delete (avec `confirm`).
   - `src/components/Pagination.tsx` : Previous / « Page X of Y » / Next.
   - Bouton « New task », et un bouton « Send reminders now » qui appelle `POST /reminders/send-now` et affiche le nombre d'emails envoyés.
   - Fini quand : chaque filtre et la pagination fonctionnent.
 
-- [ ] **F1.3 Formulaire de tâche**
+- [x] **F1.3 Formulaire de tâche**
   - `src/pages/TaskFormPage.tsx` sert à la création et à la modification (`/tasks/new` et `/tasks/:id/edit`) : title, description, priority (select), dueDate (`type="date"`), category (select alimenté par `/categories`, plus une option « No category »), isPublic (case à cocher). Après l'enregistrement → page de détail.
   - Fini quand : création et modification fonctionnent.
 
-- [ ] **F1.4 Détail et pièces jointes**
+- [x] **F1.4 Détail et pièces jointes**
   - `src/pages/TaskDetailPage.tsx` : tous les champs, plus la liste des pièces jointes (miniature pour une image, lien pour un PDF). Si on est le propriétaire : un `<input type="file" accept=".jpg,.jpeg,.png,.pdf">`, un bouton Upload (`FormData`) et un bouton de suppression par pièce jointe. L'erreur de l'API (400, 413) est affichée.
   - Si la tâche appartient à quelqu'un d'autre : lecture seule, avec la mention « Shared by <name> ».
   - Fini quand : upload, affichage et suppression fonctionnent.
 
-- [ ] **F1.5 Catégories**
+- [x] **F1.5 Catégories**
   - `src/pages/CategoriesPage.tsx` : liste avec le nombre de tâches, formulaire d'ajout, renommage en ligne, suppression (avec `confirm`). Les erreurs (doublon) sont affichées.
   - Fini quand : le CRUD fonctionne.
 
-- [ ] **F1.6 Utilisateurs**
+- [x] **F1.6 Utilisateurs**
   - `src/pages/UsersPage.tsx` : recherche et liste paginée (nom, nombre de tâches publiques, lien).
   - `src/pages/UserTasksPage.tsx` : nom de l'utilisateur et ses tâches publiques, en lecture seule (pas de case à cocher ni de bouton), paginées.
   - Fini quand : on peut parcourir les tâches publiques de Bob en étant connecté avec Alice.
