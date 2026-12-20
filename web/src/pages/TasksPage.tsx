@@ -4,7 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { apiRequest } from '../api'
 import Pagination from '../components/Pagination'
 import PriorityBadge from '../components/PriorityBadge'
-import { formatDate, isOverdue, PRIORITIES } from '../types'
+import { formatDate, isOverdue, pluralize, PRIORITIES } from '../types'
 import type { Category, Page, Task } from '../types'
 
 export default function TasksPage() {
@@ -15,6 +15,7 @@ export default function TasksPage() {
   const [error, setError] = useState('')
   const [message, setMessage] = useState('')
   const query = searchParams.toString()
+  const hasFilters = [...searchParams.keys()].some((key) => key !== 'page')
 
   useEffect(() => {
     apiRequest<Category[]>('/categories').then(setCategories)
@@ -63,37 +64,50 @@ export default function TasksPage() {
     const result = await apiRequest<{ reminders: number; summaries: number }>('/reminders/send-now', {
       method: 'POST',
     })
-    setMessage(`Sent ${result.reminders} reminder(s) and ${result.summaries} summary email(s).`)
+    setMessage(`Sent ${result.reminders} reminder(s) and ${result.summaries} summary email(s). Check Mailpit.`)
   }
 
   return (
     <>
-      <div className="title-row">
-        <h1>My tasks</h1>
-        <button type="button" className="secondary" onClick={sendReminders}>
-          Send reminders now
-        </button>
-        <Link to="/tasks/new" className="button">
-          New task
-        </Link>
+      <div className="page-header">
+        <div>
+          <h1>My tasks</h1>
+          {taskPage && <p className="muted">{pluralize(taskPage.meta.total, 'task')}</p>}
+        </div>
+        <div className="actions">
+          <button type="button" className="button secondary" onClick={sendReminders}>
+            Send reminders now
+          </button>
+          <Link to="/tasks/new" className="button">
+            New task
+          </Link>
+        </div>
       </div>
-      {message && <p className="success">{message}</p>}
+      {message && <p className="alert success">{message}</p>}
 
-      <div className="filters">
-        <form onSubmit={handleSearch}>
-          <input name="search" placeholder="Search by title" defaultValue={searchParams.get('search') ?? ''} />
-          <button type="submit">Search</button>
+      <div className="toolbar">
+        <form onSubmit={handleSearch} className="search">
+          <input
+            key={searchParams.get('search')}
+            name="search"
+            type="search"
+            placeholder="Search by title…"
+            defaultValue={searchParams.get('search') ?? ''}
+          />
+          <button type="submit" className="button secondary">
+            Search
+          </button>
         </form>
         <select value={searchParams.get('priority') ?? ''} onChange={(event) => setFilter('priority', event.target.value)}>
-          <option value="">All priorities</option>
+          <option value="">Any priority</option>
           {PRIORITIES.map((priority) => (
             <option key={priority} value={priority}>
-              {priority}
+              {priority.charAt(0) + priority.slice(1).toLowerCase()}
             </option>
           ))}
         </select>
         <select value={searchParams.get('categoryId') ?? ''} onChange={(event) => setFilter('categoryId', event.target.value)}>
-          <option value="">All categories</option>
+          <option value="">Any category</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
               {category.name}
@@ -101,32 +115,41 @@ export default function TasksPage() {
           ))}
         </select>
         <select value={searchParams.get('status') ?? ''} onChange={(event) => setFilter('status', event.target.value)}>
-          <option value="">All statuses</option>
+          <option value="">Any status</option>
           <option value="todo">To do</option>
           <option value="done">Done</option>
         </select>
-        <label>
-          Due from
+        <label className="date-range">
+          Due
           <input type="date" value={searchParams.get('dueFrom') ?? ''} onChange={(event) => setFilter('dueFrom', event.target.value)} />
-        </label>
-        <label>
           to
           <input type="date" value={searchParams.get('dueTo') ?? ''} onChange={(event) => setFilter('dueTo', event.target.value)} />
         </label>
-        <button type="button" className="secondary" onClick={() => setSearchParams({})}>
-          Reset
-        </button>
+        {hasFilters && (
+          <button type="button" className="button ghost" onClick={() => setSearchParams({})}>
+            Clear filters
+          </button>
+        )}
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {taskPage && (
-        <>
-          <p className="muted">{taskPage.meta.total} task(s)</p>
-          <table>
+      {error && <p className="alert error">{error}</p>}
+      {taskPage && taskPage.data.length === 0 && (
+        <div className="card empty">
+          <p>{hasFilters ? 'No task matches these filters.' : 'You have no tasks yet.'}</p>
+          {!hasFilters && (
+            <Link to="/tasks/new" className="button">
+              Create your first task
+            </Link>
+          )}
+        </div>
+      )}
+      {taskPage && taskPage.data.length > 0 && (
+        <div className="card">
+          <table className="table">
             <thead>
               <tr>
-                <th>Done</th>
-                <th>Title</th>
+                <th className="column-check" />
+                <th>Task</th>
                 <th>Priority</th>
                 <th>Category</th>
                 <th>Due</th>
@@ -135,31 +158,44 @@ export default function TasksPage() {
             </thead>
             <tbody>
               {taskPage.data.map((task) => (
-                <tr key={task.id} className={task.isCompleted ? 'completed' : ''}>
-                  <td>
-                    <input type="checkbox" checked={task.isCompleted} onChange={() => toggleTask(task)} />
+                <tr key={task.id} className={task.isCompleted ? 'is-completed' : ''}>
+                  <td className="column-check">
+                    <input
+                      type="checkbox"
+                      className="check"
+                      aria-label={task.isCompleted ? 'Mark as not done' : 'Mark as done'}
+                      checked={task.isCompleted}
+                      onChange={() => toggleTask(task)}
+                    />
                   </td>
                   <td>
-                    <Link to={`/tasks/${task.id}`}>{task.title}</Link> {task.isPublic && <span title="Public">🌐</span>}
+                    <Link to={`/tasks/${task.id}`} className="task-title">
+                      {task.title}
+                    </Link>
+                    {task.isPublic && <span className="tag">Public</span>}
                   </td>
                   <td>
                     <PriorityBadge priority={task.priority} />
                   </td>
-                  <td>{task.category?.name ?? '—'}</td>
-                  <td className={isOverdue(task) ? 'overdue' : ''}>{formatDate(task.dueDate)}</td>
-                  <td className="actions">
-                    <Link to={`/tasks/${task.id}/edit`}>Edit</Link>
-                    <button type="button" className="danger" onClick={() => deleteTask(task)}>
-                      Delete
-                    </button>
+                  <td className="muted">{task.category?.name ?? '—'}</td>
+                  <td className={isOverdue(task) ? 'overdue' : 'muted'}>{formatDate(task.dueDate)}</td>
+                  <td>
+                    <div className="row-actions">
+                      <Link to={`/tasks/${task.id}/edit`} className="button ghost small">
+                        Edit
+                      </Link>
+                      <button type="button" className="button ghost danger small" onClick={() => deleteTask(task)}>
+                        Delete
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <Pagination meta={taskPage.meta} onChange={(page) => setFilter('page', String(page))} />
-        </>
+        </div>
       )}
+      {taskPage && <Pagination meta={taskPage.meta} onChange={(page) => setFilter('page', String(page))} />}
     </>
   )
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { apiRequest } from '../api'
+import Avatar from '../components/Avatar'
 import Pagination from '../components/Pagination'
 import PriorityBadge from '../components/PriorityBadge'
 import { formatDate } from '../types'
@@ -24,20 +25,36 @@ export default function UserTasksPage() {
   }, [id, page])
 
   if (error) {
-    return <p className="error">{error}</p>
+    return <p className="alert error">{error}</p>
   }
 
   return (
     <>
-      <h1>{userName}'s public tasks</h1>
-      <p className="muted">Read-only: you can look, but not change anything.</p>
-      {taskPage && (
-        <>
-          <table>
+      <Link to="/users" className="back-link">
+        ← All users
+      </Link>
+      <div className="page-header">
+        <div className="user-heading">
+          <Avatar name={userName || '?'} />
+          <div>
+            <h1>{userName}</h1>
+            <p className="muted">Public tasks · read-only</p>
+          </div>
+        </div>
+      </div>
+
+      {taskPage && taskPage.data.length === 0 && (
+        <div className="card empty">
+          <p>{userName} has no public tasks.</p>
+        </div>
+      )}
+      {taskPage && taskPage.data.length > 0 && (
+        <div className="card">
+          <table className="table">
             <thead>
               <tr>
+                <th>Task</th>
                 <th>Status</th>
-                <th>Title</th>
                 <th>Priority</th>
                 <th>Category</th>
                 <th>Due</th>
@@ -45,27 +62,29 @@ export default function UserTasksPage() {
             </thead>
             <tbody>
               {taskPage.data.map((task) => (
-                <tr key={task.id} className={task.isCompleted ? 'completed' : ''}>
-                  <td>{task.isCompleted ? '✅' : '⬜'}</td>
+                <tr key={task.id} className={task.isCompleted ? 'is-completed' : ''}>
                   <td>
-                    <Link to={`/tasks/${task.id}`}>{task.title}</Link>
+                    <Link to={`/tasks/${task.id}`} className="task-title">
+                      {task.title}
+                    </Link>
+                  </td>
+                  <td>
+                    <span className={`status ${task.isCompleted ? 'status-done' : 'status-todo'}`}>
+                      {task.isCompleted ? 'Done' : 'To do'}
+                    </span>
                   </td>
                   <td>
                     <PriorityBadge priority={task.priority} />
                   </td>
-                  <td>{task.category?.name ?? '—'}</td>
-                  <td>{formatDate(task.dueDate)}</td>
+                  <td className="muted">{task.category?.name ?? '—'}</td>
+                  <td className="muted">{formatDate(task.dueDate)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          {taskPage.data.length === 0 && <p className="muted">No public tasks.</p>}
-          <Pagination meta={taskPage.meta} onChange={setPage} />
-        </>
+        </div>
       )}
-      <p>
-        <Link to="/users">← All users</Link>
-      </p>
+      {taskPage && <Pagination meta={taskPage.meta} onChange={setPage} />}
     </>
   )
 }

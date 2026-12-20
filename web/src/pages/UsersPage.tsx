@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { apiRequest } from '../api'
+import Avatar from '../components/Avatar'
 import Pagination from '../components/Pagination'
+import { pluralize } from '../types'
 import type { Page } from '../types'
 
 interface UserSummary {
@@ -29,36 +31,46 @@ export default function UsersPage() {
   }
 
   return (
-    <>
-      <h1>Users</h1>
-      <form onSubmit={handleSearch} className="inline-form">
-        <input placeholder="Search by name or email" value={searchInput} onChange={(event) => setSearchInput(event.target.value)} />
-        <button type="submit">Search</button>
+    <div className="narrow">
+      <div className="page-header">
+        <div>
+          <h1>Users</h1>
+          <p className="muted">Find other users and browse the tasks they made public.</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleSearch} className="card inline-form">
+        <input
+          type="search"
+          placeholder="Search by name or email…"
+          value={searchInput}
+          onChange={(event) => setSearchInput(event.target.value)}
+        />
+        <button type="submit" className="button secondary">
+          Search
+        </button>
       </form>
-      {userPage && (
-        <>
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Public tasks</th>
-              </tr>
-            </thead>
-            <tbody>
-              {userPage.data.map((user) => (
-                <tr key={user.id}>
-                  <td>
-                    <Link to={`/users/${user.id}`}>{user.name}</Link>
-                  </td>
-                  <td>{user._count.tasks}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {userPage.data.length === 0 && <p className="muted">No users found.</p>}
-          <Pagination meta={userPage.meta} onChange={setPage} />
-        </>
+
+      {userPage && userPage.data.length === 0 && (
+        <div className="card empty">
+          <p>No users found.</p>
+        </div>
       )}
-    </>
+      {userPage && userPage.data.length > 0 && (
+        <ul className="card list">
+          {userPage.data.map((user) => (
+            <li key={user.id}>
+              <Link to={`/users/${user.id}`} className="list-row list-link">
+                <Avatar name={user.name} />
+                <span className="grow list-title">{user.name}</span>
+                <span className="muted">{pluralize(user._count.tasks, 'public task')}</span>
+                <span className="chevron">›</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+      {userPage && <Pagination meta={userPage.meta} onChange={setPage} />}
+    </div>
   )
 }

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { apiRequest } from '../api'
+import { pluralize } from '../types'
 import type { Category } from '../types'
 
 export default function CategoriesPage() {
@@ -49,59 +51,66 @@ export default function CategoriesPage() {
     }
   }
 
-  return (
-    <>
-      <h1>Categories</h1>
-      <form onSubmit={handleCreate} className="inline-form">
-        <input required placeholder="New category" value={newName} onChange={(event) => setNewName(event.target.value)} />
-        <button type="submit">Add</button>
-      </form>
-      {error && <p className="error">{error}</p>}
+  function startEditing(category: Category) {
+    setEditingId(category.id)
+    setEditingName(category.name)
+  }
 
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Tasks</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
+  return (
+    <div className="narrow">
+      <div className="page-header">
+        <div>
+          <h1>Categories</h1>
+          <p className="muted">Group your tasks. Deleting a category keeps its tasks.</p>
+        </div>
+      </div>
+
+      <form onSubmit={handleCreate} className="card inline-form">
+        <input required placeholder="New category name" value={newName} onChange={(event) => setNewName(event.target.value)} />
+        <button type="submit" className="button">
+          Add category
+        </button>
+      </form>
+      {error && <p className="alert error">{error}</p>}
+
+      {categories.length === 0 ? (
+        <div className="card empty">
+          <p>No categories yet.</p>
+        </div>
+      ) : (
+        <ul className="card list">
           {categories.map((category) => (
-            <tr key={category.id}>
-              <td>
-                {editingId === category.id ? (
-                  <form onSubmit={(event) => handleRename(event, category)} className="inline-form">
-                    <input required autoFocus value={editingName} onChange={(event) => setEditingName(event.target.value)} />
-                    <button type="submit">Save</button>
-                    <button type="button" className="secondary" onClick={() => setEditingId(null)}>
-                      Cancel
+            <li key={category.id} className="list-row">
+              {editingId === category.id ? (
+                <form onSubmit={(event) => handleRename(event, category)} className="inline-form grow">
+                  <input required autoFocus value={editingName} onChange={(event) => setEditingName(event.target.value)} />
+                  <button type="submit" className="button small">
+                    Save
+                  </button>
+                  <button type="button" className="button ghost small" onClick={() => setEditingId(null)}>
+                    Cancel
+                  </button>
+                </form>
+              ) : (
+                <>
+                  <Link to={`/tasks?categoryId=${category.id}`} className="grow list-title">
+                    {category.name}
+                  </Link>
+                  <span className="muted">{pluralize(category._count?.tasks ?? 0, 'task')}</span>
+                  <div className="row-actions">
+                    <button type="button" className="button ghost small" onClick={() => startEditing(category)}>
+                      Rename
                     </button>
-                  </form>
-                ) : (
-                  category.name
-                )}
-              </td>
-              <td>{category._count?.tasks}</td>
-              <td className="actions">
-                <button
-                  type="button"
-                  className="secondary"
-                  onClick={() => {
-                    setEditingId(category.id)
-                    setEditingName(category.name)
-                  }}
-                >
-                  Rename
-                </button>
-                <button type="button" className="danger" onClick={() => handleDelete(category)}>
-                  Delete
-                </button>
-              </td>
-            </tr>
+                    <button type="button" className="button ghost danger small" onClick={() => handleDelete(category)}>
+                      Delete
+                    </button>
+                  </div>
+                </>
+              )}
+            </li>
           ))}
-        </tbody>
-      </table>
-    </>
+        </ul>
+      )}
+    </div>
   )
 }

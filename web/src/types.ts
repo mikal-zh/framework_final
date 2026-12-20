@@ -42,9 +42,28 @@ export interface Page<T> {
 
 export const PRIORITIES: Priority[] = ['LOW', 'MEDIUM', 'HIGH']
 
-/** Shows a due date as YYYY-MM-DD, or a dash when there is none. */
+/** Shows a due date like "21 Dec 2026", or a dash when there is none. */
 export function formatDate(date: string | null) {
-  return date ? date.slice(0, 10) : '—'
+  if (!date) {
+    return '—'
+  }
+  return new Date(date).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
+/** Writes "1 task" or "3 tasks". */
+export function pluralize(count: number, word: string) {
+  return `${count} ${word}${count === 1 ? '' : 's'}`
+}
+
+/** Shows a file size in KB or MB. */
+export function formatFileSize(sizeInBytes: number) {
+  const sizeInKb = sizeInBytes / 1024
+  return sizeInKb < 1024 ? `${Math.ceil(sizeInKb)} KB` : `${(sizeInKb / 1024).toFixed(1)} MB`
 }
 
 /** True when the task is not done and its due date is before today. */

@@ -11,14 +11,20 @@ export default function Pagination({ meta, onChange }: PaginationProps) {
   }
   return (
     <div className="pagination">
-      <button type="button" disabled={meta.page <= 1} onClick={() => onChange(meta.page - 1)}>
+      <button
+        type="button"
+        className="button secondary"
+        disabled={meta.page <= 1}
+        onClick={() => onChange(meta.page - 1)}
+      >
         Previous
       </button>
-      <span>
+      <span className="muted">
         Page {meta.page} of {meta.totalPages}
       </span>
       <button
         type="button"
+        className="button secondary"
         disabled={meta.page >= meta.totalPages}
         onClick={() => onChange(meta.page + 1)}
       >
