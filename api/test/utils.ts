@@ -1,6 +1,7 @@
 import { INestApplication } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
+import { mkdir, rm } from 'node:fs/promises';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
@@ -22,12 +23,16 @@ export async function createTestApp() {
   return { app, prisma: app.get(PrismaService) };
 }
 
-/** Deletes every row, children first, so each test starts from an empty database. */
+/** Deletes every row (children first) and every uploaded file, so each test starts clean. */
 export async function resetDatabase(prisma: PrismaService) {
   await prisma.attachment.deleteMany();
   await prisma.task.deleteMany();
   await prisma.category.deleteMany();
   await prisma.user.deleteMany();
+
+  const uploadDir = process.env.UPLOAD_DIR ?? 'uploads-test';
+  await rm(uploadDir, { recursive: true, force: true });
+  await mkdir(uploadDir, { recursive: true });
 }
 
 /** Registers `<name>@test.local`, logs in and returns the user with its tokens. */

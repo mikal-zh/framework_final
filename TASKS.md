@@ -128,7 +128,7 @@
 
 ### B3 — Tâches
 
-- [ ] **B3.1 Création et lecture**
+- [x] **B3.1 Création et lecture**
   - `CreateTaskDto` : `title` (`@IsNotEmpty`, `@MaxLength(100)`, trim), `description` (optionnelle, `@MaxLength(1000)`), `priority` (`@IsEnum(Priority)`, optionnelle), `dueDate` (optionnelle, `@IsDateString`), `categoryId` (optionnel, `@IsUUID`), `isPublic` (optionnel, `@IsBoolean`).
   - `UpdateTaskDto = PartialType(CreateTaskDto)` (importer `PartialType` depuis `@nestjs/mapped-types`).
   - `POST /tasks` : si `categoryId` est fourni, vérifier que la catégorie appartient à l'utilisateur, sinon 404. Convertir `dueDate` avec `new Date(dueDate)`.
@@ -136,20 +136,20 @@
   - `GET /tasks/:id` (`ParseUUIDPipe`) : renvoie la tâche avec sa catégorie, ses pièces jointes (chacune avec une `url` = `/uploads/<storedName>`) et le nom du propriétaire. Utilise `allowPublic: true`.
   - Fini quand : on peut créer puis relire une tâche.
 
-- [ ] **B3.2 Liste, recherche et filtres**
+- [x] **B3.2 Liste, recherche et filtres**
   - `TaskQueryDto extends PaginationQueryDto` : `search`, `priority`, `categoryId`, `status` (`@IsIn(['todo', 'done'])`), `dueFrom`, `dueTo` (`@IsDateString`), tous optionnels.
   - `GET /tasks` : seulement les tâches de l'utilisateur. Une méthode `buildWhere(userId, query)` construit le `where` Prisma (une condition par filtre fourni). `dueTo` inclus : `lte` sur la date de fin.
   - Tri : `[{ dueDate: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }]`.
   - `findMany` et `count` dans `prisma.$transaction([...])`, puis `toPage`.
   - Fini quand : chaque filtre fonctionne avec curl.
 
-- [ ] **B3.3 Modification, terminer, suppression**
+- [x] **B3.3 Modification, terminer, suppression**
   - `PATCH /tasks/:id` : propriétaire seulement (403 sinon), même vérification de catégorie qu'à la création.
   - `PATCH /tasks/:id/toggle` : inverse `isCompleted` et renvoie la tâche.
   - `DELETE /tasks/:id` : propriétaire seulement. Supprime les fichiers des pièces jointes sur le disque (`rm` de `node:fs/promises` avec `force: true`), puis la tâche. Renvoie `{ deleted: true }`.
   - Fini quand : les trois routes fonctionnent.
 
-- [ ] **B3.4 Tests E2E** (`test/tasks.e2e-spec.ts`)
+- [x] **B3.4 Tests E2E** (`test/tasks.e2e-spec.ts`)
   - Création valide (201) ; sans titre (400) ; priorité invalide (400) ; catégorie de Bob (404) ; sans token (401).
   - Lecture : existante (200), inexistante (404), id non UUID (400), tâche privée de Bob (403), tâche publique de Bob (200).
   - Liste : pagination (`meta.total`, `meta.totalPages`, deuxième page) ; recherche par titre, insensible à la casse ; filtres par priorité, catégorie, statut et intervalle d'échéance ; les tâches de Bob n'apparaissent jamais.
@@ -158,7 +158,7 @@
 
 ### B4 — Pièces jointes
 
-- [ ] **B4.1 Upload et suppression**
+- [x] **B4.1 Upload et suppression**
   - `src/tasks/upload-options.ts` exporte `uploadOptions` (`MulterOptions`) :
     - `storage: diskStorage({ destination: (request, file, callback) => callback(null, process.env.UPLOAD_DIR ?? 'uploads'), filename: ... randomUUID() + extname(file.originalname) })` ;
     - `limits: { fileSize: MAX_FILE_SIZE_BYTES }` ;
@@ -169,7 +169,7 @@
     - `DELETE /tasks/:id/attachments/:attachmentId` : propriétaire seulement, pièce jointe d'une autre tâche → 404. Supprime le fichier puis la ligne.
   - Fini quand : on peut uploader une image et l'ouvrir sur `http://localhost:3000/uploads/<storedName>`.
 
-- [ ] **B4.2 Tests E2E** (`test/attachments.e2e-spec.ts`)
+- [x] **B4.2 Tests E2E** (`test/attachments.e2e-spec.ts`)
   - Fichiers de test dans `test/fixtures/` : un petit `sample.png` valide, un `sample.pdf` et un `sample.txt`.
   - PNG avec token (201, fichier présent dans `uploads-test/`) ; PDF (201) ; sans token (401) ; `.txt` (400) ; buffer de `MAX_FILE_SIZE_BYTES + 1` octets envoyé comme PNG (413) ; sans fichier (400) ; tâche de Bob (403) ; tâche inexistante (404).
   - Le fichier uploadé est servi sur `/uploads/...` (200).
