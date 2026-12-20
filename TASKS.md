@@ -114,7 +114,7 @@
 
 ### B2 — Catégories
 
-- [ ] **B2.1 CRUD des catégories**
+- [x] **B2.1 CRUD des catégories**
   - `dto/category.dto.ts` : `CategoryDto` avec `name` (`@IsNotEmpty`, `@MaxLength(30)`, trim). Le même DTO sert à la création et au renommage.
   - Toutes les routes sont protégées et ne voient que les catégories de l'utilisateur courant.
   - `GET /categories` : liste triée par nom, avec le nombre de tâches (`_count: { select: { tasks: true } }`).
@@ -122,7 +122,7 @@
   - `PATCH /:id` et `DELETE /:id` : catégorie introuvable **ou** appartenant à un autre utilisateur → 404 (`findFirst({ where: { id, userId } })`).
   - Fini quand : le CRUD fonctionne avec curl.
 
-- [ ] **B2.2 Tests E2E** (`test/categories.e2e-spec.ts`)
+- [x] **B2.2 Tests E2E** (`test/categories.e2e-spec.ts`)
   - Création (201), nom vide (400), doublon (409), liste (ne contient pas les catégories de Bob), renommage (200), suppression (200, et la tâche liée garde sa place avec `categoryId = null`), catégorie de Bob → 404, sans token → 401.
   - Fini quand : tous les tests passent.
 
