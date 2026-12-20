@@ -1,11 +1,12 @@
 # TodoShare — Video script
 
 Target length: about 20 minutes. Webcam visible the whole time.
+Order: **introduction → code walkthrough → live demo of every user story → conclusion.**
 
 How to read this script:
 - Normal text: what you **say**.
-- `[DO]`: what you click in the browser.
 - `[SHOW]`: the file to open in VS Code. Highlight the lines you talk about with the mouse.
+- `[DO]`: what you click in the browser.
 
 Before recording:
 
@@ -20,7 +21,7 @@ Have ready: a small PNG, a PDF, a `.txt` file, and an image bigger than 2 MB.
 
 ---
 
-## 0. Introduction (about 1 min)
+# Part 1 — Introduction (about 1 min)
 
 `[SHOW]` The project folder in VS Code.
 
@@ -28,7 +29,15 @@ Hello, my name is Mikal Zheng, and this is my final project for Framework Progra
 
 I chose the todo list project. I called it TodoShare. Each user can create tasks, organise them into categories, attach files to them, and make some tasks public so that other users can read them. The application also sends reminder emails.
 
+In this video, I will first explain the source code, feature by feature. Then, at the end, I will do a live demonstration of every user story.
+
 The project has two parts. The `api` folder is the backend, written with NestJS, Prisma and PostgreSQL. The `web` folder is the frontend, written with React and Vite. And this `docker-compose.yml` file starts three services: the development database, a second database used only by the tests, and Mailpit, which is a fake mail server with a web inbox, so I can see the emails without sending real ones.
+
+---
+
+# Part 2 — Code walkthrough (about 14 min)
+
+## 2.1 Database and application setup (about 1.5 min)
 
 `[SHOW]` `api/prisma/schema.prisma`
 
@@ -40,35 +49,19 @@ All the IDs are UUIDs, so nobody can guess the id of another task. When a user i
 
 `main.ts` creates the application and calls `configureApp`. This function sets the `/api` prefix, allows CORS only from the frontend, serves the uploaded files, and adds a global validation pipe. With `whitelist` and `forbidNonWhitelisted`, any field that is not declared in a DTO is rejected with a 400 error. The tests call the same function, so they run with exactly the same configuration as the real server.
 
-Now I will show each user story: first the demo, then the code behind it.
+`[SHOW]` `api/src/app.module.ts`, then the `api/src/tasks/` folder
 
----
+The app module lists all the modules. Every feature follows the same NestJS structure: a module that connects everything, a controller that handles HTTP, a service that contains the logic, and DTOs that describe and validate the data.
 
-## 1. Authentication (about 3 min)
-
-### Demo
-
-`[DO]` Click "Create one". Fill in a name and an email, password `abc` → submit → error message.
-
-I start by creating an account. If I type a weak password, the API refuses it, and the message is displayed here.
-
-`[DO]` Type `Password123!` → submit → you arrive on an empty task list. Click "Log out".
-
-With a valid password, the account is created and I am logged in directly. Now I log out.
-
-`[DO]` Type `localhost:5173/tasks` in the address bar → redirected to the login page.
-
-If I try to open the tasks page without being logged in, I am sent back to the login page.
-
-`[DO]` Log in as `alice@todoshare.local` / `Password123!`.
-
-For the rest of the demo I log in as Alice, a demo user created by the seed script.
-
-### Code
+## 2.2 Authentication (about 3 min)
 
 `[SHOW]` `api/src/auth/dto/register.dto.ts`
 
 This is the DTO for registration: the shape of the data the API accepts. Each field has validation decorators from class-validator. The email must be a valid email. The password needs at least eight characters, and this regular expression requires a lowercase letter, an uppercase letter and a digit. The name is required. The `Transform` decorators remove extra spaces, and put the email in lowercase.
+
+`[SHOW]` `api/src/auth/auth.controller.ts`
+
+The controller has four routes: register, login, refresh, and "me", which returns the logged-in user. It only receives the request and calls the service.
 
 `[SHOW]` `api/src/auth/auth.service.ts` → `register()`
 
@@ -82,7 +75,7 @@ Then `generateTokens` creates two JSON Web Tokens. The access token lasts fiftee
 
 `[SHOW]` same file → `refresh()`
 
-The refresh endpoint verifies the refresh token with its secret. If it is valid, it returns a new pair of tokens. Otherwise, 401.
+The refresh method verifies the refresh token with its secret. If it is valid, it returns a new pair of tokens. Otherwise, 401.
 
 `[SHOW]` `api/src/auth/auth.guard.ts`
 
@@ -92,35 +85,21 @@ This guard protects the routes. It reads the `Authorization` header, which must 
 
 On the frontend, every API call goes through this function. It adds the access token to the headers. The tokens are stored in local storage. If the API answers 401, because the access token expired, the function calls the refresh endpoint once and replays the same request. If the refresh also fails, the user is logged out and sent to the login page.
 
+`[SHOW]` `web/src/auth.tsx` → `RequireAuth`
+
+`AuthProvider` keeps the logged-in user for the whole React app, and `RequireAuth` protects the pages: if nobody is logged in, it redirects to the login page.
+
 To keep things simple, I store the tokens in local storage. The limit is that a refresh token cannot be cancelled before it expires. A safer version would keep it in an httpOnly cookie and store it in the database.
 
----
-
-## 2. User story 1 — Create a task, with files (about 3 min)
-
-### Demo
-
-`[DO]` Click "New task". Title "Prepare the final presentation", a description, priority High, a due date, category Work, tick "Make this task public" → "Create task".
-
-User story one: create a task. I enter a title, a description, a priority, a due date and a category, and I make it public.
-
-`[DO]` On the task page, upload the PNG, then the PDF.
-
-I arrive on the task page. Here I can attach files: an image, and a PDF document.
-
-`[DO]` Upload the `.txt` file → error. Upload the big image → error.
-
-If I try a text file, the API refuses it, because only JPEG, PNG and PDF are allowed. And an image bigger than two megabytes is refused too.
-
-### Code
+## 2.3 Creating tasks and uploading files (about 2.5 min)
 
 `[SHOW]` `api/src/tasks/dto/create-task.dto.ts`
 
-The create task DTO has one or more validation decorators per field. Only the title is required. The priority must be one of the values of the `Priority` enum: low, medium or high. The due date must be a valid date, and the category id must be a UUID.
+The create task DTO has validation decorators on each field. Only the title is required. The priority must be one of the values of the `Priority` enum: low, medium or high. The due date must be a valid date, and the category id must be a UUID. The update DTO is the same with every field optional, thanks to `PartialType`.
 
-`[SHOW]` `api/src/tasks/tasks.controller.ts` → `create()`
+`[SHOW]` `api/src/tasks/tasks.controller.ts`
 
-The controller only handles HTTP: it takes the current user and the validated body, and calls the service.
+The tasks controller has the six routes of the CRUD: list, read one, create, update, toggle, and delete. `ParseUUIDPipe` checks that the id in the URL is a valid UUID, otherwise 400.
 
 `[SHOW]` `api/src/tasks/tasks.service.ts` → `create()`
 
@@ -134,61 +113,25 @@ For the upload I use Multer, which is included in NestJS. These are its options.
 
 The controller uses `FileInterceptor` with these options. In the service, I first check that I am the owner of the task. If I am not, I delete the file that Multer already saved, and the error is sent back. If everything is fine, I save the attachment in the database, with its original name, type and size.
 
----
-
-## 3. User stories 2 and 3 — View, search and filter (about 2 min)
-
-### Demo
-
-`[DO]` Click "My tasks". Show the list, go to the next page and back if there is one, open a task, come back.
-
-User story two: here is my task list. It shows ten tasks per page, sorted by due date. A late task is shown in red. I can click a task to see its details.
-
-`[DO]` Search "report". Then choose priority High, category Work, status To do, and a due date range.
-
-User story three: I can search by title. The search does not care about upper or lower case. Then I can filter by priority, by category, by status, and by a due date range. The filters can be combined.
-
-`[DO]` Copy the URL, open it in a new tab. Then click "Clear filters".
-
-The filters are stored in the URL, so if I copy this link into a new tab, I get exactly the same list.
-
-### Code
+## 2.4 Listing, searching and filtering (about 2 min)
 
 `[SHOW]` `api/src/tasks/dto/task-query.dto.ts`
 
-This DTO describes the query parameters. All the filters are optional, and they are validated: the priority must exist, the status is "todo" or "done", and the dates must be real dates. It extends `PaginationQueryDto`, which adds `page` and `limit`, with a maximum of fifty per page.
+This DTO describes the query parameters of the list. All the filters are optional, and they are validated: the priority must exist, the status is "todo" or "done", and the dates must be real dates. It extends `PaginationQueryDto`, which adds `page` and `limit`, with a maximum of fifty per page.
 
 `[SHOW]` `api/src/tasks/tasks.service.ts` → `buildWhere()`
 
-`buildWhere` builds the Prisma filter. It always starts with my user id, so I can only see my own tasks. Then it adds one condition for each filter that was given. For the search, `contains` with `mode: 'insensitive'` ignores the case. Prisma always uses parameterised queries, so this is safe from SQL injection.
+`buildWhere` builds the Prisma filter. It always starts with my user id, so I can only see my own tasks. Then it adds one condition for each filter that was given. For the search, `contains` with `mode: 'insensitive'` ignores upper and lower case. Prisma always uses parameterised queries, so this is safe from SQL injection.
 
-`[SHOW]` same file → `findAll()`
+`[SHOW]` same file → `findAll()`, then `api/src/common/paginate.ts`
 
-`findAll` runs two queries in one transaction: one to get the tasks of the current page, with `skip` and `take`, and one to count all the matching tasks. Then `toPage` returns the data with the page number, the limit, the total and the number of pages.
-
-`[SHOW]` `api/src/common/paginate.ts`
-
-Every list in my API uses this same format.
+`findAll` runs two queries in one transaction: one to get the tasks of the current page, with `skip` and `take`, and one to count all the matching tasks. Then `toPage` returns the data with the page number, the limit, the total and the number of pages. Every list in my API uses this same format.
 
 `[SHOW]` `web/src/pages/TasksPage.tsx` → `setFilter()` and the `useEffect`
 
-On the frontend, the filters are read from the URL with `useSearchParams`. When I change a filter, `setFilter` updates the URL and goes back to page one. The `useEffect` depends on the URL, so every time it changes, the list is loaded again.
+On the frontend, the filters are stored in the URL with `useSearchParams`. When I change a filter, `setFilter` updates the URL and goes back to page one. The `useEffect` depends on the URL, so every time it changes, the list is loaded again. A nice side effect: a filtered list can be shared with a link.
 
----
-
-## 4. User stories 4 and 5 — Complete, edit, delete (about 2 min)
-
-### Demo
-
-`[DO]` Tick a task, untick it. Then filter status "Done".
-
-User story four: I tick a task to mark it as done, and it is crossed out. I can untick it to mark it as not done again.
-
-`[DO]` Click "Edit" on a task, change the priority → "Save changes". Go back, click "Delete" on another task → confirm.
-
-User story five: I can edit a task, here I change its priority. And I can delete a task: after the confirmation, it disappears.
-
-### Code
+## 2.5 Ownership: complete, edit, delete (about 1.5 min)
 
 `[SHOW]` `api/src/tasks/tasks.service.ts` → `findTaskOrFail()`
 
@@ -198,63 +141,21 @@ This is the most important method for security. It applies one rule everywhere. 
 
 `update`, `toggle` and `remove` all start by calling `findTaskOrFail`, so only the owner can change a task. `toggle` simply inverts `isCompleted`. `remove` first deletes the attached files from the disk, then deletes the task. The attachment rows are deleted automatically by the cascade.
 
-`[SHOW]` `api/test/tasks.e2e-spec.ts` → the test "returns 403 when updating as non-owner"
-
-And here is the test that proves it: Alice creates a task, Bob tries to update it, and he gets 403.
-
----
-
-## 5. User story 6 — Categories (about 1.5 min)
-
-### Demo
-
-`[DO]` Click "Categories". Add "Sport". Add "Sport" again → error. Rename it. Then delete the "Shopping" category → confirm → go to "My tasks": its tasks are still there, without a category.
-
-User story six: categories. I create a category called Sport. If I try to create it again, I get an error, because a user cannot have two categories with the same name. I can rename it. And if I delete a category, its tasks are not deleted: they just have no category anymore.
-
-### Code
+## 2.6 Categories (about 1 min)
 
 `[SHOW]` `api/src/categories/categories.service.ts`
 
-In this service, every query contains the user id. `findOwnedOrFail` searches with both the category id and my user id, so a category of another user looks like it does not exist, and I return 404. Before creating or renaming, `assertNameIsFree` checks that I don't already have a category with this name, otherwise 409.
+In the categories service, every query contains the user id. `findOwnedOrFail` searches with both the category id and my user id, so a category of another user looks like it does not exist, and I return 404. Before creating or renaming, `assertNameIsFree` checks that I don't already have a category with this name, otherwise 409 Conflict. And because of `onDelete: SetNull` in the schema, deleting a category keeps its tasks.
 
-`[SHOW]` `api/prisma/schema.prisma` → `onDelete: SetNull`
+## 2.7 Other users' public tasks (about 1 min)
 
-And this is why the tasks are kept: in the schema, the relation from task to category uses `onDelete: SetNull`.
-
----
-
-## 6. User story 7 — Other users' tasks (about 1.5 min)
-
-### Demo
-
-`[DO]` Click "Users". Search "bob". Open Bob → his public tasks. Open one of them.
-
-User story seven: I can search for other users by name or email. Here is Bob. I can see his public tasks only. There are no checkboxes and no buttons: it is read-only. If I open one of his tasks, the page tells me it is shared by Bob, and I cannot edit it.
-
-### Code
-
-`[SHOW]` `api/src/users/users.service.ts` → `findAll()`
+`[SHOW]` `api/src/users/users.service.ts` → `findAll()`, then `findPublicTasks()`
 
 The users list excludes myself, and searches the name or the email. It uses a `select`, so only the id, the name and the number of public tasks are returned. The email and the password hash are never sent.
 
-`[SHOW]` same file → `findPublicTasks()`
-
 The tasks of another user always have `isPublic: true` in the filter, so private tasks are never returned. And there is no route to modify them. Even if someone calls the task API directly, `findTaskOrFail` returns 403.
 
----
-
-## 7. User story 8 — Email reminders (about 1.5 min)
-
-### Demo
-
-`[DO]` Go to "My tasks", click "Send reminders now". Switch to the Mailpit tab, open the reminder email, then the summary email.
-
-User story eight: email reminders. Normally they are sent automatically every morning at eight. For the demo, this button runs the same code right now, only for my account.
-
-In Mailpit, I received a reminder for the task that is due tomorrow, and a daily summary with the list of all my pending tasks.
-
-### Code
+## 2.8 Email reminders (about 1.5 min)
 
 `[SHOW]` `api/src/reminders/reminders.service.ts`
 
@@ -264,15 +165,17 @@ The method `runDailyEmails` has the `@Cron` decorator from the NestJS schedule m
 
 `sendDailySummaries` finds the users who still have pending tasks, and sends each of them one email with the list.
 
-Both methods take an optional user id. The cron does not give one, so Prisma ignores this filter and the emails go to everybody. The "send now" button gives my id, so only I receive them.
+Both methods take an optional user id. The cron does not give one, so Prisma ignores this filter and the emails go to everybody.
+
+`[SHOW]` `api/src/reminders/reminders.controller.ts`
+
+This route, "send now", calls the same two methods with my id, so only I receive the emails. I added it to be able to show the emails in the demo without waiting until 8 AM.
 
 `[SHOW]` `api/src/mail/mail.service.ts`
 
 The mail service is a small wrapper around Nodemailer. It connects to the SMTP server, which is Mailpit on my computer, and sends a plain text email.
 
----
-
-## 8. Tests (about 2 min)
+## 2.9 Tests (about 2 min)
 
 `[SHOW]` `api/test/utils.ts`
 
@@ -280,13 +183,15 @@ The backend is tested with end-to-end tests, using Jest and Supertest. They star
 
 This file has three helpers. `createTestApp` builds the application with `@nestjs/testing` and the same `configureApp` as the real server. It replaces the mail service with a mock, so no email is really sent, and I can check who would receive which email. `resetDatabase` empties all the tables and the upload folder. And `registerAndLogin` creates a user and returns its tokens.
 
-`[SHOW]` `api/test/tasks.e2e-spec.ts` → the top of the file
+`[SHOW]` `api/test/tasks.e2e-spec.ts` → the top of the file, then the test "returns 403 when updating as non-owner"
 
 Every test file follows the same structure. In `beforeAll`, I create the application once. In `beforeEach`, I empty the database and create two users, Alice and Bob, with their tokens, so every test starts from a clean state. In `afterAll`, I clean up and close the application. The tests are grouped by endpoint with `describe`, and each test follows the pattern Arrange, Act, Assert.
 
+For example, this test checks the ownership rule: Alice creates a task, Bob tries to update it, and he gets 403.
+
 `[SHOW]` `api/test/attachments.e2e-spec.ts` → the 400 and 413 tests
 
-For example, here I check that a text file returns 400, and that a file one byte over the limit returns 413.
+Here I check that a text file returns 400, and that a file one byte over the limit returns 413.
 
 `[SHOW]` `api/test/user-flow.e2e-spec.ts`
 
@@ -298,7 +203,93 @@ Let me run the tests with coverage. The project requires at least seventy percen
 
 ---
 
-## 9. Conclusion (about 30 s)
+# Part 3 — Live demo (about 5 min)
+
+`[DO]` Switch to the browser, on <http://localhost:5173>.
+
+Now that I have explained the code, let me show the application working, user story by user story.
+
+## 3.1 Register and log in
+
+`[DO]` Click "Create one". Fill in a name and an email, password `abc` → submit → error message.
+
+First, authentication. I create an account. If I type a weak password, the API refuses it: this is the validation of the register DTO.
+
+`[DO]` Type `Password123!` → submit → you arrive on an empty task list. Click "Log out".
+
+With a valid password, the account is created and I am logged in directly. Now I log out.
+
+`[DO]` Type `localhost:5173/tasks` in the address bar → redirected to the login page.
+
+If I try to open the tasks page without being logged in, I am sent back to the login page.
+
+`[DO]` Log in as `alice@todoshare.local` / `Password123!`.
+
+For the rest of the demo I log in as Alice, a demo user created by the seed script.
+
+## 3.2 User story 1 — Create a task, with files
+
+`[DO]` Click "New task". Title "Prepare the final presentation", a description, priority High, a due date, category Work, tick "Make this task public" → "Create task".
+
+User story one: create a task. I enter a title, a description, a priority, a due date and a category, and I make it public.
+
+`[DO]` On the task page, upload the PNG, then the PDF.
+
+On the task page, I attach an image and a PDF document.
+
+`[DO]` Upload the `.txt` file → error. Upload the big image → error.
+
+A text file is refused, because only JPEG, PNG and PDF are allowed. And an image bigger than two megabytes is refused too: these are the 400 and 413 errors from the upload options.
+
+## 3.3 User story 2 — View my tasks
+
+`[DO]` Click "My tasks". Go to the next page and back. Open a task, come back.
+
+User story two: my task list. It shows ten tasks per page, sorted by due date, and a late task is shown in red. I can open a task to see its details.
+
+## 3.4 User story 3 — Search and filter
+
+`[DO]` Search "report". Then choose priority High, category Work, status To do, and a due date range.
+
+User story three: I search by title, without caring about upper or lower case. Then I filter by priority, category, status and due date. The filters can be combined.
+
+`[DO]` Copy the URL, open it in a new tab. Then click "Clear filters".
+
+Because the filters are in the URL, this link opens exactly the same list.
+
+## 3.5 User story 4 — Mark as done
+
+`[DO]` Tick a task, untick it. Then filter status "Done", and clear the filters.
+
+User story four: I tick a task to mark it as done, and it is crossed out. I untick it to mark it as not done again.
+
+## 3.6 User story 5 — Edit and delete
+
+`[DO]` Click "Edit" on a task, change the priority → "Save changes". Go back, click "Delete" on another task → confirm.
+
+User story five: I edit a task and change its priority. And I delete another task: after the confirmation, it disappears.
+
+## 3.7 User story 6 — Categories
+
+`[DO]` Click "Categories". Add "Sport". Add "Sport" again → error. Rename it. Delete "Shopping" → confirm → go to "My tasks": its tasks are still there, without a category.
+
+User story six: categories. I create a category called Sport. A second one with the same name is refused. I can rename it. And when I delete the Shopping category, its tasks are kept, without a category.
+
+## 3.8 User story 7 — Other users' tasks
+
+`[DO]` Click "Users". Search "bob". Open Bob → his public tasks. Open one of them.
+
+User story seven: I search for other users. Here is Bob, with only his public tasks. There are no checkboxes and no buttons: it is read-only. If I open one of his tasks, the page tells me it is shared by Bob, and I cannot change it.
+
+## 3.9 User story 8 — Email reminders
+
+`[DO]` Go to "My tasks", click "Send reminders now". Switch to the Mailpit tab, open the reminder email, then the summary email.
+
+User story eight: email reminders. Normally they are sent every morning at eight. This button runs the same code now for my account. In Mailpit, I received a reminder for the task due tomorrow, and a daily summary with all my pending tasks.
+
+---
+
+# Part 4 — Conclusion (about 30 s)
 
 To conclude, TodoShare covers the eight user stories of the todo list: authentication with JWT and refresh tokens, task management with categories, file upload, search with filters and pagination, sharing public tasks, and email reminders, all tested end to end.
 
