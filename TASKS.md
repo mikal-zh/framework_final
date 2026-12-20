@@ -178,26 +178,26 @@
 
 ### B5 — Autres utilisateurs
 
-- [ ] **B5.1 Parcourir les utilisateurs**
+- [x] **B5.1 Parcourir les utilisateurs**
   - `UserQueryDto extends PaginationQueryDto` avec `search` optionnel.
   - `GET /users` : tous les utilisateurs sauf soi-même. `search` sur le nom **ou** l'email (`OR`, insensible à la casse). Renvoie `id`, `name` et le nombre de tâches publiques (`_count: { select: { tasks: { where: { isPublic: true } } } }`), paginé.
   - `GET /users/:id` : `id` et `name` (404 si introuvable).
   - `GET /users/:id/tasks` : tâches **publiques** de cet utilisateur, paginées, avec leur catégorie. Aucune route d'écriture.
   - Fini quand : les trois routes fonctionnent.
 
-- [ ] **B5.2 Tests E2E** (`test/users.e2e-spec.ts`)
+- [x] **B5.2 Tests E2E** (`test/users.e2e-spec.ts`)
   - Liste sans soi-même ; recherche par nom et par email ; pagination ; utilisateur inexistant (404) ; tâches publiques uniquement (une tâche privée de Bob n'apparaît pas) ; sans token (401). Vérifier qu'aucune réponse ne contient `passwordHash` ni `email` dans la liste.
   - Fini quand : tous les tests passent.
 
 ### B6 — Emails de rappel
 
-- [ ] **B6.1 MailService**
+- [x] **B6.1 MailService**
   - Installer `nodemailer` et `@types/nodemailer`.
   - `src/mail/mail.service.ts` : crée un transport SMTP (`host`, `port`, `secure: false`) dans le constructeur et expose `send(to, subject, text)`. Le module est `@Global()`.
   - Ajouter l'`overrideProvider(MailService)` dans `createTestApp` (voir B0.6).
   - Fini quand : un appel manuel envoie un email visible dans Mailpit.
 
-- [ ] **B6.2 RemindersService et cron**
+- [x] **B6.2 RemindersService et cron**
   - Installer `@nestjs/schedule`, puis ajouter `ScheduleModule.forRoot()` dans `AppModule`.
   - `src/reminders/reminders.service.ts` :
     - `sendDueTomorrowReminders(userId?)` : tâches non terminées dont `dueDate` est demain (minuit UTC de demain ≤ dueDate < minuit UTC d'après-demain) ; un email par tâche (`Reminder: "<title>" is due tomorrow`) ;
@@ -206,7 +206,7 @@
   - `src/reminders/reminders.controller.ts` : `POST /reminders/send-now` (protégé) appelle les deux méthodes avec l'utilisateur courant et renvoie `{ reminders, summaries }` (le nombre d'emails envoyés).
   - Fini quand : `send-now` fait apparaître les emails dans Mailpit.
 
-- [ ] **B6.3 Tests E2E** (`test/reminders.e2e-spec.ts`)
+- [x] **B6.3 Tests E2E** (`test/reminders.e2e-spec.ts`)
   - Une tâche due demain → un rappel adressé au bon email, avec le titre dans le sujet. Pas de rappel pour une tâche terminée, ni pour une tâche due dans 3 jours.
   - Résumé : un email par utilisateur ayant des tâches en cours ; aucun pour un utilisateur dont toutes les tâches sont terminées.
   - `POST /reminders/send-now` (201, ne concerne que l'utilisateur courant) ; sans token (401).

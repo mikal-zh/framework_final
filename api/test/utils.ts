@@ -6,21 +6,26 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+import { MailService } from '../src/mail/mail.service';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 export const TEST_PASSWORD = 'Password123!';
 
-/** Builds the real application with the same setup as main.ts. */
+/** Builds the real application with the same setup as main.ts, with a fake MailService. */
 export async function createTestApp() {
+  const mailMock = { send: jest.fn() };
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
-  }).compile();
+  })
+    .overrideProvider(MailService)
+    .useValue(mailMock)
+    .compile();
 
   const app = moduleRef.createNestApplication<NestExpressApplication>();
   configureApp(app);
   await app.init();
 
-  return { app, prisma: app.get(PrismaService) };
+  return { app, prisma: app.get(PrismaService), mailMock };
 }
 
 /** Deletes every row (children first) and every uploaded file, so each test starts clean. */
