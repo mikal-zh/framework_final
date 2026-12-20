@@ -1,44 +1,44 @@
 services:
   postgres:
     image: postgres:17-alpine
-    container_name: shopdesk-postgres
+    container_name: todoshare-postgres
     environment:
-      POSTGRES_USER: shopdesk
-      POSTGRES_PASSWORD: shopdesk
-      POSTGRES_DB: shopdesk
+      POSTGRES_USER: todoshare
+      POSTGRES_PASSWORD: todoshare
+      POSTGRES_DB: todoshare
     ports:
       - '5432:5432'
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - todoshare-data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U shopdesk']
+      test: ['CMD-SHELL', 'pg_isready -U todoshare']
       interval: 5s
       timeout: 3s
       retries: 10
 
   postgres-test:
     image: postgres:17-alpine
-    container_name: shopdesk-postgres-test
+    container_name: todoshare-postgres-test
     environment:
-      POSTGRES_USER: shopdesk
-      POSTGRES_PASSWORD: shopdesk
-      POSTGRES_DB: shopdesk_test
+      POSTGRES_USER: todoshare
+      POSTGRES_PASSWORD: todoshare
+      POSTGRES_DB: todoshare_test
     ports:
       - '5433:5432'
     tmpfs:
       - /var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U shopdesk']
+      test: ['CMD-SHELL', 'pg_isready -U todoshare']
       interval: 5s
       timeout: 3s
       retries: 10
 
   mailpit:
     image: axllent/mailpit:v1.27
-    container_name: shopdesk-mailpit
+    container_name: todoshare-mailpit
     ports:
       - '1025:1025'
       - '8025:8025'
 
 volumes:
-  postgres-data:
+  todoshare-data:
