@@ -89,7 +89,7 @@
 
 ### B1 — Authentification
 
-- [ ] **B1.1 Inscription et connexion**
+- [x] **B1.1 Inscription et connexion**
   - Installer `@nestjs/jwt`, `bcrypt` et `@types/bcrypt`.
   - Module `auth` : `auth.module.ts`, `auth.controller.ts`, `auth.service.ts`, `dto/register.dto.ts`, `dto/login.dto.ts`, `dto/refresh.dto.ts`.
   - `RegisterDto` : `@IsEmail`, `@MinLength(8)` + `@Matches(/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)` avec un message clair, `name` `@IsNotEmpty` `@MaxLength(50)`. Trim sur `name`, `trim` + minuscules sur `email`.
@@ -99,13 +99,13 @@
   - `POST /auth/refresh` avec `{ refreshToken }` : `verifyAsync` avec `JWT_REFRESH_SECRET`. Échec → 401. Succès → nouvelle paire de tokens.
   - Fini quand : les trois routes répondent avec curl.
 
-- [ ] **B1.2 Guard et `GET /auth/me`**
+- [x] **B1.2 Guard et `GET /auth/me`**
   - `src/auth/auth.guard.ts` : `AuthGuard implements CanActivate`. Lit `Authorization`, vérifie que le header commence par `Bearer `, puis `verifyAsync` avec `JWT_ACCESS_SECRET`. Échec → `UnauthorizedException`. Succès → `request.user = { id: payload.sub, email: payload.email }`.
   - `AuthModule` exporte `AuthGuard` et `JwtModule` pour que les autres modules puissent utiliser le guard.
   - `GET /auth/me` protégé par `@UseGuards(AuthGuard)` : renvoie l'utilisateur courant (sans `passwordHash`).
   - Fini quand : `/auth/me` renvoie 401 sans token et 200 avec un token.
 
-- [ ] **B1.3 Tests E2E** (`test/auth.e2e-spec.ts`)
+- [x] **B1.3 Tests E2E** (`test/auth.e2e-spec.ts`)
   - Inscription valide (201, pas de `passwordHash` dans la réponse) ; email invalide (400) ; mot de passe faible (400) ; champ manquant (400) ; champ inconnu (400) ; email déjà pris (409).
   - Connexion valide (200, deux tokens) ; mauvais mot de passe (401) ; email inconnu (401).
   - `/auth/me` avec token (200), sans token (401), avec un token bidon (401).
